@@ -17,9 +17,16 @@ import {
   renderAllGrids,
   renderIntegrantsList,
   updateKPIs,
-  renderAuthControls
+  renderAuthControls,
+  navigateTo
 } from './ui.js';
-import { exportIntegrantsCSV, downloadPDFReport, downloadMapPNG } from './reports.js';
+import {
+  exportIntegrantsCSV,
+  downloadPDFReport,
+  downloadMapPNG,
+  downloadJSONBackup,
+  triggerJSONRestore
+} from './reports.js';
 
 function startEditingIntegrant(item) {
   state.editingIntegrantId = item.id;
@@ -52,7 +59,7 @@ function cancelEditingIntegrant() {
   renderAllGrids();
 }
 
-function openEventConfigModal() {
+function populateEventConfigForm() {
   const cfg = state.eventConfig;
   document.getElementById('cfg-title').value = cfg.title || '';
   document.getElementById('cfg-subtitle').value = cfg.subtitle || '';
@@ -69,31 +76,29 @@ function openEventConfigModal() {
     row.className = 'grid grid-cols-12 gap-2 items-center bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-xs';
     row.dataset.gridId = gridId;
     row.innerHTML = `
-      <div class="col-span-3">
+      <div class="col-span-6 sm:col-span-3">
         <label class="text-[10px] text-slate-400 block">Zona</label>
         <input type="text" class="cfg-z-name w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-bold" value="${z.name}">
       </div>
-      <div class="col-span-3">
+      <div class="col-span-6 sm:col-span-3">
         <label class="text-[10px] text-slate-400 block">Sub-etiqueta</label>
         <input type="text" placeholder="Opcional" class="cfg-z-tag w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200" value="${z.tag || ''}">
       </div>
-      <div class="col-span-2">
+      <div class="col-span-4 sm:col-span-2">
         <label class="text-[10px] text-slate-400 block">Precio (S/)</label>
         <input type="number" min="0" step="1" class="cfg-z-price w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-amber-300 font-bold" value="${z.price}">
       </div>
-      <div class="col-span-2">
+      <div class="col-span-4 sm:col-span-2">
         <label class="text-[10px] text-slate-400 block">Inicio #</label>
         <input type="number" min="1" class="cfg-z-start w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200" value="${z.start}">
       </div>
-      <div class="col-span-2">
+      <div class="col-span-4 sm:col-span-2">
         <label class="text-[10px] text-slate-400 block">Fin #</label>
         <input type="number" min="1" class="cfg-z-end w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200" value="${z.end}">
       </div>
     `;
     zonesContainer.appendChild(row);
   });
-
-  document.getElementById('event-config-modal').classList.remove('hidden');
   refreshIcons();
 }
 
@@ -121,22 +126,28 @@ async function handleResetMap() {
 document.addEventListener('DOMContentLoaded', () => {
   applyEventConfigToUI();
   renderAllGrids();
-  renderAuthControls({ onOpenConfig: openEventConfigModal, onResetMap: handleResetMap });
+  renderAuthControls();
 
-  document.getElementById('close-login-modal').addEventListener('click', () => {
-    document.getElementById('login-modal').classList.add('hidden');
+  // Enrutador SPA por Hash
+  const handleRouteChange = () => {
+    navigateTo(window.location.hash, { onOpenConfig: populateEventConfigForm });
+  };
+  window.addEventListener('hashchange', handleRouteChange);
+
+  document.getElementById('btn-exit-preview').addEventListener('click', () => {
+    window.location.hash = '#/taquilla';
   });
-  document.getElementById('close-config-modal').addEventListener('click', () => {
-    document.getElementById('event-config-modal').classList.add('hidden');
-  });
-  document.getElementById('btn-cancel-config').addEventListener('click', () => {
-    document.getElementById('event-config-modal').classList.add('hidden');
-  });
+
   document.getElementById('btn-cancel-edit').addEventListener('click', cancelEditingIntegrant);
+
+  // Botones de la vista Sistema (#/sistema)
+  document.getElementById('btn-system-backup').addEventListener('click', downloadJSONBackup);
+  document.getElementById('btn-system-restore').addEventListener('click', triggerJSONRestore);
+  document.getElementById('btn-system-reset').addEventListener('click', handleResetMap);
 
   document.getElementById('btn-restore-default-config').addEventListener('click', () => {
     state.eventConfig = JSON.parse(JSON.stringify(DEFAULT_EVENT_CONFIG));
-    openEventConfigModal();
+    populateEventConfigForm();
     showToast("Valores por defecto cargados. Guarda en Firebase para aplicar.", 'info');
   });
 
@@ -170,12 +181,12 @@ document.addEventListener('DOMContentLoaded', () => {
       btnSave.innerText = "Guardando...";
       btnSave.disabled = true;
       await saveEventConfig(payload);
-      document.getElementById('event-config-modal').classList.add('hidden');
-      showToast("Configuración del evento actualizada en tiempo real.", 'success');
+      showToast("Configuración actualizada en tiempo real.", 'success');
+      window.location.hash = '#/taquilla';
     } catch {
       showToast("Error de permisos al guardar la configuración.", 'error');
     } finally {
-      btnSave.innerText = "Guardar en Firebase";
+      btnSave.innerText = "Guardar Cambios en Firebase";
       btnSave.disabled = false;
     }
   });
@@ -192,13 +203,12 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.innerText = "Verificando...";
       btn.disabled = true;
       await loginUser(email, password);
-      document.getElementById('login-modal').classList.add('hidden');
       showToast('Bienvenido al panel operativo.', 'success');
     } catch {
       errorEl.innerText = "Credenciales incorrectas o usuario no autorizado.";
       errorEl.classList.remove('hidden');
     } finally {
-      btn.innerText = "Iniciar Sesión";
+      btn.innerText = "Ingresar al Panel";
       btn.disabled = false;
     }
   });
@@ -258,16 +268,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (user && (state.currentUserRole === 'admin' || state.currentUserRole === 'operator')) {
         syncText.innerText = `${state.currentUserRole.toUpperCase()}: ${user.email}`;
-        syncIndicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+        syncIndicator.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        if (!window.location.hash || window.location.hash === '#/acceso' || window.location.hash === '#/evento') {
+          window.location.hash = '#/taquilla';
+        }
       } else if (user) {
         syncText.innerText = "Usuario sin rol autorizado";
-        syncIndicator.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        syncIndicator.className = "w-2 h-2 rounded-full bg-red-500";
       } else {
         syncText.innerText = "Vista Pública (Invitado)";
-        syncIndicator.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+        syncIndicator.className = "w-2 h-2 rounded-full bg-amber-500";
       }
 
-      renderAuthControls({ onOpenConfig: openEventConfigModal, onResetMap: handleResetMap });
+      renderAuthControls();
+      handleRouteChange();
       renderAllGrids();
     }
   });

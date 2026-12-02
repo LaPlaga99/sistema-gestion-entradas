@@ -1,9 +1,91 @@
 import { createIcons, icons } from 'lucide';
 import { state, calculateTotalAmount, deleteIntegrantAndSeats, logoutUser } from './firebase.js';
-// Al inicio de src/ui.js:
-import { downloadJSONBackup, triggerJSONRestore } from './reports.js';
 
 export const refreshIcons = () => createIcons({ icons });
+
+let isPublicPreview = false;
+
+export function getEffectiveStaffMode() {
+  const isStaff = (state.currentUserRole === 'admin' || state.currentUserRole === 'operator');
+  return isStaff && !isPublicPreview;
+}
+
+export function setPublicPreview(enabled) {
+  isPublicPreview = enabled;
+  const badge = document.getElementById('preview-mode-badge');
+  if (badge) {
+    badge.classList.toggle('hidden', !enabled);
+    badge.classList.toggle('flex', enabled);
+  }
+  syncRoleVisibility();
+  renderAllGrids();
+}
+
+export function syncRoleVisibility() {
+  const effectiveStaff = getEffectiveStaffMode();
+  const operatorSection = document.getElementById('operator-integrants-section');
+  const kpiSection = document.getElementById('kpi-section');
+  const staffLegends = document.querySelectorAll('.staff-only-legend, .staff-only-option');
+
+  if (effectiveStaff) {
+    operatorSection?.classList.remove('hidden');
+    kpiSection?.classList.remove('hidden');
+    staffLegends.forEach(el => el.classList.remove('hidden'));
+  } else {
+    operatorSection?.classList.add('hidden');
+    kpiSection?.classList.add('hidden');
+    staffLegends.forEach(el => el.classList.add('hidden'));
+  }
+}
+
+export function navigateTo(route, { onOpenConfig } = {}) {
+  const cleanRoute = route.replace(/^#/, '') || '/evento';
+  const isStaff = (state.currentUserRole === 'admin' || state.currentUserRole === 'operator');
+  const isAdmin = (state.currentUserRole === 'admin');
+
+  // Guardia de seguridad por rol
+  if ((cleanRoute === '/taquilla' && !isStaff) ||
+      ((cleanRoute === '/configuracion' || cleanRoute === '/sistema') && !isAdmin)) {
+    window.location.hash = '#/acceso';
+    return;
+  }
+
+  // Si un usuario ya logueado entra a #/acceso, llevarlo directo a #/taquilla
+  if (cleanRoute === '/acceso' && isStaff) {
+    window.location.hash = '#/taquilla';
+    return;
+  }
+
+  // Ocultar todas las vistas
+  ['view-login', 'view-main', 'view-config', 'view-system'].forEach(id => {
+    document.getElementById(id)?.classList.add('hidden');
+  });
+
+  if (cleanRoute === '/acceso') {
+    document.getElementById('view-login')?.classList.remove('hidden');
+  } else if (cleanRoute === '/configuracion') {
+    if (onOpenConfig) onOpenConfig();
+    document.getElementById('view-config')?.classList.remove('hidden');
+  } else if (cleanRoute === '/sistema') {
+    document.getElementById('view-system')?.classList.remove('hidden');
+  } else {
+    // '/evento' o '/taquilla'
+    document.getElementById('view-main')?.classList.remove('hidden');
+    setPublicPreview(cleanRoute === '/evento' && isStaff);
+  }
+
+  updateNavActiveState(cleanRoute);
+  refreshIcons();
+}
+
+function updateNavActiveState(currentRoute) {
+  document.querySelectorAll('[data-nav-route]').forEach(link => {
+    const isActive = link.dataset.navRoute === currentRoute;
+    link.classList.toggle('nav-tab-active', isActive);
+    link.classList.toggle('text-slate-400', !isActive);
+    link.classList.toggle('border-transparent', !isActive);
+  });
+}
 
 export function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
@@ -112,7 +194,7 @@ export function renderAllGrids() {
   const searchTerm = document.getElementById('search-input').value.trim().toLowerCase();
   const zoneFilter = document.getElementById('filter-zone').value || 'ALL';
   const statusFilter = document.getElementById('filter-status').value || 'all';
-  const isStaff = (state.currentUserRole === 'admin' || state.currentUserRole === 'operator');
+  const isStaff = getEffectiveStaffMode();
 
   for (const [gridId, zone] of Object.entries(state.eventConfig.zones)) {
     const container = document.getElementById(gridId);
@@ -158,9 +240,9 @@ export function renderAllGrids() {
       }
 
       let colorClasses = '';
-      if (state.highlightedIntegrantSeats.has(i)) {
+      if (isStaff && state.highlightedIntegrantSeats.has(i)) {
         colorClasses = 'seat-highlighted';
-      } else if (state.operatorSelectedSeats.has(i)) {
+      } else if (isStaff && state.operatorSelectedSeats.has(i)) {
         colorClasses = 'seat-selected';
       } else if (status === 'reservado') {
         colorClasses = 'seat-reserved';
@@ -195,7 +277,7 @@ export function renderAllGrids() {
           if (status === 'reservado') {
             showToast(`La butaca #${i} (${zone.name}) ya se encuentra ocupada.`, 'warning');
           } else {
-            showToast(`Butaca #${i} (${zone.name} - S/ ${zone.price}.00) disponible en taquilla.`, 'info');
+            showToast(`Butaca #${i} (${zone.name} - S/ ${zone.price}.00) disponible.`, 'info');
           }
         }
       });
@@ -323,70 +405,73 @@ export function updateKPIs() {
   document.getElementById('kpi-potential').innerText = `S/ ${potentialRevenue.toLocaleString('es-PE')}`;
 }
 
-export function renderAuthControls({ onOpenConfig, onResetMap }) {
-  const dynamicAdminContainer = document.getElementById('dynamic-admin-actions');
+export function renderAuthControls() {
+  const desktopNav = document.getElementById('desktop-role-nav');
+  const mobileNav = document.getElementById('mobile-role-nav');
   const authButtonsContainer = document.getElementById('auth-buttons-container');
-  const operatorSection = document.getElementById('operator-integrants-section');
-  const kpiSection = document.getElementById('kpi-section');
-  const staffLegends = document.querySelectorAll('.staff-only-legend, .staff-only-option');
 
-  dynamicAdminContainer.innerHTML = '';
+  desktopNav.innerHTML = '';
+  mobileNav.innerHTML = '';
   authButtonsContainer.innerHTML = '';
 
-  if (state.currentUserRole === 'admin' || state.currentUserRole === 'operator') {
-    operatorSection.classList.remove('hidden');
-    kpiSection.classList.remove('hidden');
-    staffLegends.forEach(el => el.classList.remove('hidden'));
+  const isStaff = (state.currentUserRole === 'admin' || state.currentUserRole === 'operator');
+  const isAdmin = (state.currentUserRole === 'admin');
 
-    if (state.currentUserRole === 'admin') {
-      const btnConfig = document.createElement('button');
-      btnConfig.className = 'flex items-center gap-2 bg-indigo-950/60 hover:bg-indigo-900/80 text-indigo-200 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-indigo-700/60 transition';
-      btnConfig.innerHTML = `<i data-lucide="sliders" class="w-4 h-4"></i><span class="hidden sm:inline">Configurar Evento</span>`;
-      btnConfig.addEventListener('click', onOpenConfig);
-      dynamicAdminContainer.appendChild(btnConfig);
+  if (isStaff) {
+    const navItems = [
+      { route: '/taquilla', label: 'Taquilla', icon: 'layout-grid' },
+      { route: '/evento', label: 'Vista Pública', icon: 'eye' }
+    ];
 
-      const btnReset = document.createElement('button');
-      btnReset.className = 'flex items-center gap-2 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-rose-800/60 transition';
-      btnReset.innerHTML = `<i data-lucide="rotate-ccw" class="w-4 h-4"></i><span class="hidden sm:inline">Reiniciar Mapa</span>`;
-      btnReset.addEventListener('click', onResetMap);
-      dynamicAdminContainer.appendChild(btnReset);
-
-      // Dentro de renderAuthControls, en if (state.currentUserRole === 'admin'):
-      const btnBackup = document.createElement('button');
-      btnBackup.className = 'flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-emerald-700/60 transition';
-      btnBackup.title = 'Descargar copia de seguridad completa en JSON';
-      btnBackup.innerHTML = `<i data-lucide="database-backup" class="w-4 h-4"></i><span class="hidden sm:inline">Backup</span>`;
-      btnBackup.addEventListener('click', downloadJSONBackup);
-      dynamicAdminContainer.appendChild(btnBackup);
-
-      const btnRestore = document.createElement('button');
-      btnRestore.className = 'flex items-center gap-1.5 bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-amber-700/60 transition';
-      btnRestore.title = 'Restaurar estado desde un archivo JSON';
-      btnRestore.innerHTML = `<i data-lucide="upload" class="w-4 h-4"></i><span class="hidden sm:inline">Restaurar</span>`;
-      btnRestore.addEventListener('click', triggerJSONRestore);
-      dynamicAdminContainer.appendChild(btnRestore);
+    if (isAdmin) {
+      navItems.push(
+        { route: '/configuracion', label: 'Evento', icon: 'sliders' },
+        { route: '/sistema', label: 'Sistema', icon: 'database' }
+      );
     }
 
+    navItems.forEach(item => {
+      // Pestaña Escritorio
+      const aDesktop = document.createElement('a');
+      aDesktop.href = `#${item.route}`;
+      aDesktop.dataset.navRoute = item.route;
+      aDesktop.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-400 hover:text-amber-200 transition';
+      aDesktop.innerHTML = `<i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i><span>${item.label}</span>`;
+      desktopNav.appendChild(aDesktop);
+
+      // Botón Barra Inferior Móvil
+      const aMobile = document.createElement('a');
+      aMobile.href = `#${item.route}`;
+      aMobile.dataset.navRoute = item.route;
+      aMobile.className = 'flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold border border-transparent text-slate-400';
+      aMobile.innerHTML = `<i data-lucide="${item.icon}" class="w-4 h-4"></i><span>${item.label}</span>`;
+      mobileNav.appendChild(aMobile);
+    });
+
+    mobileNav.classList.remove('hidden');
+    mobileNav.classList.add('flex');
+
     const btnLogout = document.createElement('button');
-    btnLogout.className = 'flex items-center gap-2 bg-slate-800 hover:bg-red-900/50 text-slate-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-700 transition';
-    btnLogout.innerHTML = `<i data-lucide="log-out" class="w-4 h-4"></i><span>Salir</span>`;
+    btnLogout.className = 'flex items-center gap-1.5 bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 transition';
+    btnLogout.innerHTML = `<i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden sm:inline">Salir</span>`;
     btnLogout.addEventListener('click', async () => {
       await logoutUser();
+      window.location.hash = '#/evento';
       showToast('Sesión cerrada correctamente.', 'info');
     });
     authButtonsContainer.appendChild(btnLogout);
   } else {
-    operatorSection.classList.add('hidden');
-    kpiSection.classList.add('hidden');
-    staffLegends.forEach(el => el.classList.add('hidden'));
+    mobileNav.classList.add('hidden');
+    mobileNav.classList.remove('flex');
 
-    const btnLogin = document.createElement('button');
-    btnLogin.className = 'flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-lg shadow-lg transition font-cinzel';
-    btnLogin.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i><span>Acceso Autorizado</span>`;
-    btnLogin.addEventListener('click', () => {
-      document.getElementById('login-modal').classList.remove('hidden');
-    });
+    const btnLogin = document.createElement('a');
+    btnLogin.href = '#/acceso';
+    btnLogin.className = 'flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-lg transition font-cinzel';
+    btnLogin.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i><span>Acceso Staff</span>`;
     authButtonsContainer.appendChild(btnLogin);
   }
+
+  syncRoleVisibility();
+  updateNavActiveState(window.location.hash.replace(/^#/, '') || '/evento');
   refreshIcons();
 }
