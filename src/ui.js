@@ -145,6 +145,7 @@ export function showConfirmModal(title, message, acceptLabel = 'Confirmar') {
 }
 
 export function applyEventConfigToUI() {
+  applyVisualTheme(cfg.theme, cfg.logoUrl);
   const cfg = state.eventConfig;
   document.title = `${cfg.mapHeading} - ${cfg.title}`;
   document.getElementById('header-event-title').innerText = cfg.title;
@@ -474,4 +475,49 @@ export function renderAuthControls() {
   syncRoleVisibility();
   updateNavActiveState(window.location.hash.replace(/^#/, '') || '/evento');
   refreshIcons();
+}
+
+export const THEME_PRESETS = {
+  'gala-dorada':           { accentColor: '#f59e0b', accentLight: '#fcd34d', bgPage: '#020617', bgSurface: '#0f172a' },
+  'concierto-neon':        { accentColor: '#06b6d4', accentLight: '#67e8f9', bgPage: '#090d16', bgSurface: '#111827' },
+  'corporativo-esmeralda': { accentColor: '#10b981', accentLight: '#6ee7b7', bgPage: '#061311', bgSurface: '#0d1f1c' },
+  'teatro-carmesi':        { accentColor: '#f43f5e', accentLight: '#fda4af', bgPage: '#12070b', bgSurface: '#1f0d14' }
+};
+
+export function applyVisualTheme(theme = {}, logoUrl = '') {
+  const root = document.documentElement;
+  const accent = theme.accentColor || '#f59e0b';
+  const accentLight = theme.accentLight || accent;
+  const bgPage = theme.bgPage || '#020617';
+  const bgSurface = theme.bgSurface || '#0f172a';
+
+  root.style.setProperty('--brand-accent', accent);
+  root.style.setProperty('--brand-accent-light', accentLight);
+  root.style.setProperty('--brand-bg-page', bgPage);
+  root.style.setProperty('--brand-bg-surface', bgSurface);
+
+  // Forma de butaca
+  const radiusMap = { square: '2px', rounded: '6px', circle: '9999px' };
+  root.style.setProperty('--seat-radius', radiusMap[theme.seatShape] || '2px');
+
+  // Estilo de escenario
+  const stageBanner = document.getElementById('stage-banner');
+  if (stageBanner) {
+    stageBanner.classList.remove('stage-style-curtain', 'stage-style-neon', 'stage-style-minimal');
+    stageBanner.classList.add(`stage-style-${theme.stageStyle || 'curtain'}`);
+  }
+
+  // Logotipo personalizado
+  const logoImg = document.getElementById('header-custom-logo');
+  const defaultIcon = document.getElementById('header-default-icon');
+  if (logoImg && defaultIcon) {
+    if (logoUrl && logoUrl.trim() !== '') {
+      logoImg.src = logoUrl.trim();
+      logoImg.classList.remove('hidden');
+      defaultIcon.classList.add('hidden');
+    } else {
+      logoImg.classList.add('hidden');
+      defaultIcon.classList.remove('hidden');
+    }
+  }
 }

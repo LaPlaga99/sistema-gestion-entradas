@@ -19,6 +19,16 @@ export const DEFAULT_EVENT_CONFIG = {
   subtitle: 'CONCIERTO DE LA SINFÓNICA DE CHICLAYO',
   mapHeading: 'DISTRIBUCIÓN DE BUTACAS',
   stageLabel: 'ESCENARIO',
+  logoUrl: '',
+  theme: {
+    preset: 'gala-dorada',
+    accentColor: '#f59e0b',
+    accentLight: '#fcd34d',
+    bgSurface: '#0f172a',
+    bgPage: '#020617',
+    seatShape: 'square',     // 'square' | 'rounded' | 'circle'
+    stageStyle: 'curtain'    // 'curtain' | 'neon' | 'minimal'
+  },
   zones: {
     'grid-platinum': { name: 'PLATINUM', tag: '', price: 40, start: 1, end: 168, containerId: 'container-platinum' },
     'grid-vip-a': { name: 'VIP A', tag: 'COLABORACIONES', price: 30, start: 169, end: 300, containerId: 'container-vip-a' },
@@ -134,7 +144,8 @@ export function subscribeRealtimeData(callbacks) {
       state.eventConfig = {
         ...DEFAULT_EVENT_CONFIG,
         ...remote,
-        zones: { ...DEFAULT_EVENT_CONFIG.zones, ...(remote.zones || {}) }
+        zones: { ...DEFAULT_EVENT_CONFIG.zones, ...(remote.zones || {}) },
+        theme: { ...DEFAULT_EVENT_CONFIG.theme, ...(remote.theme || {}) }
       };
     } else {
       state.eventConfig = JSON.parse(JSON.stringify(DEFAULT_EVENT_CONFIG));

@@ -65,6 +65,13 @@ function populateEventConfigForm() {
   document.getElementById('cfg-subtitle').value = cfg.subtitle || '';
   document.getElementById('cfg-map-heading').value = cfg.mapHeading || '';
   document.getElementById('cfg-stage-label').value = cfg.stageLabel || '';
+  // Dentro de populateEventConfigForm():
+  const t = cfg.theme || {};
+  document.getElementById('cfg-logo-url').value = cfg.logoUrl || '';
+  document.getElementById('cfg-accent-color').value = t.accentColor || '#f59e0b';
+  document.getElementById('cfg-accent-hex').innerText = (t.accentColor || '#f59e0b').toUpperCase();
+  document.getElementById('cfg-seat-shape').value = t.seatShape || 'square';
+  document.getElementById('cfg-stage-style').value = t.stageStyle || 'curtain';
 
   const zonesContainer = document.getElementById('cfg-zones-container');
   zonesContainer.innerHTML = '';
@@ -155,6 +162,8 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const btnSave = document.getElementById('btn-save-config');
     const updatedZones = JSON.parse(JSON.stringify(state.eventConfig.zones));
+    const accentColor = document.getElementById('cfg-accent-color').value;
+    const presetObj = THEME_PRESETS[activePreset] || {};
 
     document.querySelectorAll('#cfg-zones-container > div').forEach(row => {
       const gridId = row.dataset.gridId;
@@ -173,6 +182,16 @@ document.addEventListener('DOMContentLoaded', () => {
       subtitle: document.getElementById('cfg-subtitle').value.trim().toUpperCase(),
       mapHeading: document.getElementById('cfg-map-heading').value.trim().toUpperCase(),
       stageLabel: document.getElementById('cfg-stage-label').value.trim().toUpperCase(),
+      logoUrl: document.getElementById('cfg-logo-url').value.trim(),
+      theme: {
+        preset: activePreset,
+        accentColor,
+        accentLight: presetObj.accentLight || accentColor,
+        bgPage: presetObj.bgPage || '#020617',
+        bgSurface: presetObj.bgSurface || '#0f172a',
+        seatShape: document.getElementById('cfg-seat-shape').value,
+        stageStyle: document.getElementById('cfg-stage-style').value
+      },
       zones: updatedZones,
       updatedAt: new Date().toISOString()
     };
@@ -247,6 +266,38 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-export-integrants').addEventListener('click', exportIntegrantsCSV);
   document.getElementById('btn-download-pdf-report').addEventListener('click', downloadPDFReport);
   document.getElementById('btn-download-map').addEventListener('click', downloadMapPNG);
+
+  let activePreset = state.eventConfig.theme?.preset || 'gala-dorada';
+
+  const previewThemeFromForm = () => {
+    const accentColor = document.getElementById('cfg-accent-color').value;
+    document.getElementById('cfg-accent-hex').innerText = accentColor.toUpperCase();
+    const presetObj = THEME_PRESETS[activePreset] || {};
+    applyVisualTheme({
+      preset: activePreset,
+      accentColor,
+      accentLight: presetObj.accentLight || accentColor,
+      bgPage: presetObj.bgPage || '#020617',
+      bgSurface: presetObj.bgSurface || '#0f172a',
+      seatShape: document.getElementById('cfg-seat-shape').value,
+      stageStyle: document.getElementById('cfg-stage-style').value
+    }, document.getElementById('cfg-logo-url').value);
+  };
+
+  document.querySelectorAll('.theme-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activePreset = btn.dataset.preset;
+      const preset = THEME_PRESETS[activePreset];
+      if (preset) {
+        document.getElementById('cfg-accent-color').value = preset.accentColor;
+        previewThemeFromForm();
+      }
+    });
+  });
+
+  ['cfg-accent-color', 'cfg-seat-shape', 'cfg-stage-style', 'cfg-logo-url'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', previewThemeFromForm);
+  });
 
   subscribeRealtimeData({
     onConfigChange: () => {

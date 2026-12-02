@@ -105,3 +105,51 @@
   color: #fcd34d;
   border-color: rgba(245, 158, 11, 0.55);
 }
+
+:root {
+  --brand-accent: #f59e0b;
+  --brand-accent-light: #fcd34d;
+  --brand-bg-page: #020617;
+  --brand-bg-surface: #0f172a;
+  --seat-radius: 2px;
+}
+
+body {
+  background-color: var(--brand-bg-page);
+}
+
+#full-map-container {
+  background-color: var(--brand-bg-page);
+  border-color: color-mix(in srgb, var(--brand-accent) 45%, transparent);
+}
+
+#header-event-title,
+#map-heading-text,
+#stage-label-text {
+  color: var(--brand-accent-light);
+}
+
+/* Forma dinámica de las butacas */
+.seat-btn {
+  border-radius: var(--seat-radius);
+}
+
+/* Estilos de escenario seleccionables */
+.stage-style-curtain {
+  background: linear-gradient(180deg, #111827 0%, #000000 100%);
+  border: 1px solid color-mix(in srgb, var(--brand-accent) 50%, transparent);
+  border-bottom: 3px solid var(--brand-accent);
+  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--brand-accent) 30%, transparent);
+}
+
+.stage-style-neon {
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--brand-accent) 25%, #090d16) 0%, #020617 100%);
+  border: 2px solid var(--brand-accent);
+  box-shadow: 0 0 25px color-mix(in srgb, var(--brand-accent) 45%, transparent), inset 0 0 15px color-mix(in srgb, var(--brand-accent) 25%, transparent);
+}
+
+.stage-style-minimal {
+  background-color: var(--brand-bg-surface);
+  border: 1px dashed color-mix(in srgb, var(--brand-accent) 60%, transparent);
+  box-shadow: none;
+}
