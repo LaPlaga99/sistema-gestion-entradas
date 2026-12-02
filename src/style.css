@@ -74,3 +74,18 @@
   to { transform: translateX(0); opacity: 1; }
 }
 .toast-enter { animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+#full-map-container {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.seat-btn {
+  touch-action: manipulation;
+}
+
+@media (max-width: 640px) {
+  .seat-btn {
+    font-size: 9.5px;
+    min-height: 22px;
+  }
+}
