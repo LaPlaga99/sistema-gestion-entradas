@@ -355,14 +355,14 @@ export function renderAuthControls({ onOpenConfig, onResetMap }) {
       const btnBackup = document.createElement('button');
       btnBackup.className = 'flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900/80 text-emerald-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-emerald-700/60 transition';
       btnBackup.title = 'Descargar copia de seguridad completa en JSON';
-      btnBackup.innerHTML = `<i data-lucide="database-backup" class="w-4 h-4"></i><span class="hidden xl:inline">Backup</span>`;
+      btnBackup.innerHTML = `<i data-lucide="database-backup" class="w-4 h-4"></i><span class="hidden sm:inline">Backup</span>`;
       btnBackup.addEventListener('click', downloadJSONBackup);
       dynamicAdminContainer.appendChild(btnBackup);
 
       const btnRestore = document.createElement('button');
       btnRestore.className = 'flex items-center gap-1.5 bg-amber-950/60 hover:bg-amber-900/80 text-amber-300 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-amber-700/60 transition';
       btnRestore.title = 'Restaurar estado desde un archivo JSON';
-      btnRestore.innerHTML = `<i data-lucide="upload" class="w-4 h-4"></i><span class="hidden xl:inline">Restaurar</span>`;
+      btnRestore.innerHTML = `<i data-lucide="upload" class="w-4 h-4"></i><span class="hidden sm:inline">Restaurar</span>`;
       btnRestore.addEventListener('click', triggerJSONRestore);
       dynamicAdminContainer.appendChild(btnRestore);
     }
