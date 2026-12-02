@@ -1,9 +1,6 @@
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { state, calculateTotalAmount } from './firebase.js';
-import { showToast } from './ui.js';
-// Asegúrate de incluir restoreDatabaseBackup en la importación de firebase.js:
 import { state, calculateTotalAmount, restoreDatabaseBackup } from './firebase.js';
 import { showToast, showConfirmModal } from './ui.js';
 
@@ -70,8 +67,6 @@ export function downloadMapPNG() {
     showToast("Mapa descargado en PNG.", 'success');
   });
 }
-
-// ... (mantén tus funciones exportIntegrantsCSV, downloadPDFReport y downloadMapPNG intactas) ...
 
 export function downloadJSONBackup() {
   const backupPayload = {
