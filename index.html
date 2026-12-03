@@ -41,6 +41,10 @@
           <span>Vista Pública</span>
           <button id="btn-exit-preview" class="ml-1 underline font-bold hover:text-sky-950">Volver</button>
         </div>
+        <button id="btn-toggle-theme-mode" type="button" title="Cambiar entre Tema Blanco y Tema Oscuro" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-300 transition">
+          <i id="theme-mode-icon" data-lucide="moon" class="w-4 h-4"></i>
+          <span id="theme-mode-label" class="hidden sm:inline">Oscuro</span>
+        </button>
         <div id="auth-buttons-container" class="flex items-center gap-2"></div>
       </div>
     </div>
@@ -455,4 +459,15 @@
 
   <script type="module" src="/src/main.js"></script>
 </body>
+<script>
+  try {
+    const saved = JSON.parse(localStorage.getItem('cached_event_theme') || 'null');
+    if (saved) {
+      document.documentElement.style.setProperty('--brand-bg-page', saved.bgPage || '#f1f5f9');
+      document.documentElement.style.setProperty('--brand-bg-surface', saved.bgSurface || '#ffffff');
+      document.documentElement.style.setProperty('--brand-text-primary', saved.textPrimary || '#0f172a');
+      document.documentElement.style.setProperty('--brand-accent', saved.accentColor || '#1e3a8a');
+    }
+  } catch (e) {}
+</script>
 </html>

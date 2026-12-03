@@ -4,35 +4,51 @@ import { state, calculateTotalAmount, deleteIntegrantAndSeats, logoutUser } from
 export const refreshIcons = () => createIcons({ icons });
 
 export const THEME_PRESETS = {
-  'gala-dorada':           { accentColor: '#f59e0b', accentLight: '#fcd34d', bgPage: '#020617', bgSurface: '#0f172a' },
-  'concierto-neon':        { accentColor: '#06b6d4', accentLight: '#67e8f9', bgPage: '#090d16', bgSurface: '#111827' },
-  'corporativo-esmeralda': { accentColor: '#10b981', accentLight: '#6ee7b7', bgPage: '#061311', bgSurface: '#0d1f1c' },
-  'teatro-carmesi':        { accentColor: '#f43f5e', accentLight: '#fda4af', bgPage: '#12070b', bgSurface: '#1f0d14' }
+  'corporate-light': { mode: 'light', accentColor: '#1e3a8a', accentText: '#ffffff', bgPage: '#f1f5f9', bgSurface: '#ffffff', textPrimary: '#0f172a' },
+  'slate-sage':      { mode: 'light', accentColor: '#0f766e', accentText: '#ffffff', bgPage: '#f4f7f6', bgSurface: '#ffffff', textPrimary: '#0f172a' },
+  'warm-sand':       { mode: 'light', accentColor: '#44403c', accentText: '#ffffff', bgPage: '#faf8f5', bgSurface: '#ffffff', textPrimary: '#1c1917' },
+  'midnight-pro':    { mode: 'dark',  accentColor: '#38bdf8', accentText: '#0f172a', bgPage: '#0f172a', bgSurface: '#1e293b', textPrimary: '#f8fafc' }
 };
 
 let isPublicPreview = false;
 
 export function applyVisualTheme(theme = {}, logoUrl = '') {
   const root = document.documentElement;
-  const accent = theme.accentColor || '#f59e0b';
-  const accentLight = theme.accentLight || accent;
-  const bgPage = theme.bgPage || '#020617';
-  const bgSurface = theme.bgSurface || '#0f172a';
+  const isDark = theme.mode === 'dark';
+
+  const accent = theme.accentColor || (isDark ? '#38bdf8' : '#1e3a8a');
+  const accentText = theme.accentText || (isDark ? '#0f172a' : '#ffffff');
+  const bgPage = theme.bgPage || (isDark ? '#0f172a' : '#f1f5f9');
+  const bgSurface = theme.bgSurface || (isDark ? '#1e293b' : '#ffffff');
+  const textPrimary = theme.textPrimary || (isDark ? '#f8fafc' : '#0f172a');
 
   root.style.setProperty('--brand-accent', accent);
-  root.style.setProperty('--brand-accent-light', accentLight);
+  root.style.setProperty('--brand-accent-text', accentText);
   root.style.setProperty('--brand-bg-page', bgPage);
   root.style.setProperty('--brand-bg-surface', bgSurface);
+  root.style.setProperty('--brand-text-primary', textPrimary);
+  root.dataset.themeMode = isDark ? 'dark' : 'light';
 
-  const radiusMap = { square: '2px', rounded: '6px', circle: '9999px' };
-  root.style.setProperty('--seat-radius', radiusMap[theme.seatShape] || '2px');
-
-  const stageBanner = document.getElementById('stage-banner');
-  if (stageBanner) {
-    stageBanner.classList.remove('stage-style-curtain', 'stage-style-neon', 'stage-style-minimal');
-    stageBanner.classList.add(`stage-style-${theme.stageStyle || 'curtain'}`);
+  // Actualizar botón de interruptor Tema Blanco / Oscuro en cabecera
+  const modeIcon = document.getElementById('theme-mode-icon');
+  const modeLabel = document.getElementById('theme-mode-label');
+  if (modeIcon && modeLabel) {
+    modeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+    modeLabel.innerText = isDark ? 'Blanco' : 'Oscuro';
   }
 
+  // Forma de butacas
+  const radiusMap = { square: '2px', rounded: '5px', circle: '9999px' };
+  root.style.setProperty('--seat-radius', radiusMap[theme.seatShape] || '5px');
+
+  // Estilo de escenario
+  const stageBanner = document.getElementById('stage-banner');
+  if (stageBanner) {
+    stageBanner.classList.remove('stage-style-modern', 'stage-style-curtain', 'stage-style-minimal');
+    stageBanner.classList.add(`stage-style-${theme.stageStyle || 'modern'}`);
+  }
+
+  // Logotipo
   const logoImg = document.getElementById('header-custom-logo');
   const defaultIcon = document.getElementById('header-default-icon');
   if (logoImg && defaultIcon) {
@@ -44,6 +60,33 @@ export function applyVisualTheme(theme = {}, logoUrl = '') {
       logoImg.classList.add('hidden');
       defaultIcon.classList.remove('hidden');
     }
+  }
+}
+
+export function applyStagePosition(position = 'top') {
+  const wrapper = document.getElementById('stage-and-zones-wrapper');
+  const stageBanner = document.getElementById('stage-banner');
+  const board = document.getElementById('dynamic-zones-board');
+  if (!wrapper || !stageBanner || !board) return;
+
+  wrapper.className = 'flex gap-6 items-center';
+  stageBanner.className = `stage-style-${state.eventConfig.theme?.stageStyle || 'modern'} rounded-xl text-center transition-all`;
+
+  if (position === 'bottom') {
+    wrapper.classList.add('flex-col-reverse');
+    stageBanner.classList.add('w-full', 'max-w-3xl', 'mx-auto', 'py-3.5', 'px-6');
+  } else if (position === 'left') {
+    wrapper.classList.add('flex-col', 'lg:flex-row', 'items-stretch');
+    stageBanner.classList.add('w-full', 'lg:w-36', 'shrink-0', 'flex', 'items-center', 'justify-center', 'p-4');
+  } else if (position === 'right') {
+    wrapper.classList.add('flex-col', 'lg:flex-row-reverse', 'items-stretch');
+    stageBanner.classList.add('w-full', 'lg:w-36', 'shrink-0', 'flex', 'items-center', 'justify-center', 'p-4');
+  } else if (position === 'center') {
+    wrapper.classList.add('flex-col');
+    stageBanner.classList.add('w-64', 'h-24', 'mx-auto', 'rounded-full', 'flex', 'items-center', 'justify-center', 'px-6', 'shadow-lg');
+  } else {
+    wrapper.classList.add('flex-col');
+    stageBanner.classList.add('w-full', 'max-w-3xl', 'mx-auto', 'py-3.5', 'px-6');
   }
 }
 
@@ -120,8 +163,7 @@ function updateNavActiveState(currentRoute) {
   document.querySelectorAll('[data-nav-route]').forEach(link => {
     const isActive = link.dataset.navRoute === currentRoute;
     link.classList.toggle('nav-tab-active', isActive);
-    link.classList.toggle('text-slate-400', !isActive);
-    link.classList.toggle('border-transparent', !isActive);
+    link.classList.toggle('opacity-70', !isActive);
   });
 }
 
@@ -130,15 +172,15 @@ export function showToast(message, type = 'info') {
   if (!container) return;
 
   const styles = {
-    success: { border: 'border-emerald-500/60', bg: 'bg-slate-900/95', icon: 'check-circle-2', iconColor: 'text-emerald-400' },
-    warning: { border: 'border-amber-500/60', bg: 'bg-slate-900/95', icon: 'alert-circle', iconColor: 'text-amber-400' },
-    error:   { border: 'border-rose-500/60', bg: 'bg-slate-900/95', icon: 'x-circle', iconColor: 'text-rose-400' },
-    info:    { border: 'border-sky-500/60', bg: 'bg-slate-900/95', icon: 'info', iconColor: 'text-sky-400' }
+    success: { border: 'border-emerald-500', icon: 'check-circle-2', iconColor: 'text-emerald-600' },
+    warning: { border: 'border-amber-500', icon: 'alert-circle', iconColor: 'text-amber-600' },
+    error:   { border: 'border-rose-500', icon: 'x-circle', iconColor: 'text-rose-600' },
+    info:    { border: 'border-blue-500', icon: 'info', iconColor: 'text-blue-600' }
   };
 
   const cfg = styles[type] || styles.info;
   const toast = document.createElement('div');
-  toast.className = `toast-enter pointer-events-auto flex items-center gap-3 ${cfg.bg} border ${cfg.border} text-slate-100 px-4 py-3 rounded-xl shadow-2xl backdrop-blur-md text-xs font-medium`;
+  toast.className = `pointer-events-auto flex items-center gap-3 corp-surface border-l-4 ${cfg.border} border border-slate-200 px-4 py-3 rounded-xl shadow-xl text-xs font-medium`;
   toast.innerHTML = `
     <i data-lucide="${cfg.icon}" class="w-4 h-4 ${cfg.iconColor} shrink-0"></i>
     <span class="flex-1 leading-snug">${message}</span>
@@ -185,6 +227,7 @@ export function showConfirmModal(title, message, acceptLabel = 'Confirmar') {
 export function applyEventConfigToUI() {
   const cfg = state.eventConfig;
   applyVisualTheme(cfg.theme, cfg.logoUrl);
+  applyStagePosition(cfg.stagePosition || 'top');
 
   document.title = `${cfg.mapHeading} - ${cfg.title}`;
   document.getElementById('header-event-title').innerText = cfg.title;
@@ -192,35 +235,20 @@ export function applyEventConfigToUI() {
   document.getElementById('map-subtitle-text').innerText = cfg.subtitle;
   document.getElementById('stage-label-text').innerText = cfg.stageLabel;
 
-  const orderedKeys = ['grid-platinum', 'grid-vip-a', 'grid-vip-b', 'grid-gen-a', 'grid-gen-b', 'grid-gen-c'];
   const filterZoneSelect = document.getElementById('filter-zone');
   const currentZoneFilter = filterZoneSelect.value || 'ALL';
   filterZoneSelect.innerHTML = '<option value="ALL">Todas las zonas</option>';
 
-  orderedKeys.forEach(gridId => {
-    const z = cfg.zones[gridId];
-    if (!z) return;
-
-    const labelEl = document.getElementById(`label-${gridId}`);
-    const tagEl = document.getElementById(`tag-${gridId}`);
-    if (labelEl) labelEl.innerText = `${z.name} S/${z.price}`;
-    if (tagEl) {
-      if (z.tag && z.tag.trim() !== '') {
-        tagEl.innerText = z.tag;
-        tagEl.classList.remove('hidden');
-      } else {
-        tagEl.classList.add('hidden');
-      }
-    }
-
+  (cfg.zones || []).forEach(z => {
     const opt = document.createElement('option');
-    opt.value = z.name;
+    opt.value = z.id;
     opt.innerText = `${z.name} (S/ ${z.price})`;
     filterZoneSelect.appendChild(opt);
   });
 
   filterZoneSelect.value = Array.from(filterZoneSelect.options).some(o => o.value === currentZoneFilter)
     ? currentZoneFilter : 'ALL';
+  refreshIcons();
 }
 
 export function updateOperatorSeatsDisplay() {
@@ -231,27 +259,49 @@ export function updateOperatorSeatsDisplay() {
 }
 
 export function renderAllGrids() {
+  const board = document.getElementById('dynamic-zones-board');
+  if (!board) return;
+
   const searchTerm = document.getElementById('search-input').value.trim().toLowerCase();
   const zoneFilter = document.getElementById('filter-zone').value || 'ALL';
   const statusFilter = document.getElementById('filter-status').value || 'all';
   const isStaff = getEffectiveStaffMode();
+  const isDark = state.eventConfig.theme?.mode === 'dark';
 
-  for (const [gridId, zone] of Object.entries(state.eventConfig.zones)) {
-    const container = document.getElementById(gridId);
-    const parentContainer = document.getElementById(zone.containerId);
-    if (!container || !parentContainer) continue;
+  board.innerHTML = '';
 
-    if (zoneFilter !== 'ALL' && zone.name !== zoneFilter) {
-      parentContainer.style.display = 'none';
-      continue;
-    } else {
-      parentContainer.style.display = 'flex';
-    }
+  const spanMap = {
+    3: 'lg:col-span-3',
+    4: 'lg:col-span-4',
+    6: 'lg:col-span-6',
+    8: 'lg:col-span-8',
+    12: 'lg:col-span-12'
+  };
 
-    container.innerHTML = '';
+  (state.eventConfig.zones || []).forEach(zone => {
+    if (zoneFilter !== 'ALL' && zone.id !== zoneFilter) return;
+
+    const card = document.createElement('div');
+    const colSpanClass = spanMap[Number(zone.span)] || 'lg:col-span-4';
+    card.className = `${colSpanClass} rounded-xl p-3 border shadow-2xs flex flex-col ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50/90 border-slate-200'}`;
+
+    const badgeColor = zone.badgeColor || '#1e3a8a';
+    const header = document.createElement('div');
+    header.className = 'rounded-lg px-3 py-1.5 mb-3 text-center text-white shadow-2xs';
+    header.style.backgroundColor = badgeColor;
+    header.innerHTML = `
+      ${zone.tag ? `<div class="text-[10px] font-bold uppercase tracking-wider opacity-85">${zone.tag}</div>` : ''}
+      <div class="text-xs sm:text-sm font-extrabold tracking-wide">${zone.name} · S/ ${zone.price}</div>
+    `;
+    card.appendChild(header);
+
+    const grid = document.createElement('div');
+    grid.className = 'dynamic-seat-grid flex-1 content-start';
+    grid.style.setProperty('--zone-cols', Number(zone.cols) || 12);
+
     const fragment = document.createDocumentFragment();
 
-    for (let i = zone.start; i <= zone.end; i++) {
+    for (let i = Number(zone.start); i <= Number(zone.end); i++) {
       const rawSeatInfo = state.seatsData[i];
       let status = 'disponible';
       let seatOwner = '';
@@ -274,12 +324,12 @@ export function renderAllGrids() {
       if (searchTerm) {
         const matchesSeatNum = i.toString().includes(searchTerm);
         const matchesOwner = isStaff && seatOwner.includes(searchTerm);
-        btn.style.opacity = (matchesSeatNum || matchesOwner) ? '1' : '0.15';
+        btn.style.opacity = (matchesSeatNum || matchesOwner) ? '1' : '0.18';
       } else {
         btn.style.opacity = '1';
       }
 
-      let colorClasses = '';
+      let colorClasses = 'seat-available';
       if (isStaff && state.highlightedIntegrantSeats.has(i)) {
         colorClasses = 'seat-highlighted';
       } else if (isStaff && state.operatorSelectedSeats.has(i)) {
@@ -289,8 +339,6 @@ export function renderAllGrids() {
         if (!isStaff) btn.classList.add('cursor-not-allowed');
       } else if (status === 'asignado') {
         colorClasses = 'seat-assigned';
-      } else {
-        colorClasses = (gridId === 'grid-platinum') ? 'seat-platinum' : 'seat-available';
       }
 
       btn.title = (isStaff && rawSeatInfo?.clientName)
@@ -321,16 +369,21 @@ export function renderAllGrids() {
           }
         }
       });
+
       fragment.appendChild(btn);
     }
-    container.appendChild(fragment);
-  }
+
+    grid.appendChild(fragment);
+    card.appendChild(grid);
+    board.appendChild(card);
+  });
 }
 
 export function renderIntegrantsList(onStartEdit) {
   const container = document.getElementById('integrants-list-container');
   if (!container) return;
 
+  const isDark = state.eventConfig.theme?.mode === 'dark';
   const searchTerm = document.getElementById('search-input').value.trim().toLowerCase();
   const filtered = state.integrantsList.filter(item => {
     if (!searchTerm) return true;
@@ -340,7 +393,7 @@ export function renderIntegrantsList(onStartEdit) {
   });
 
   if (filtered.length === 0) {
-    container.innerHTML = `<p class="text-xs text-slate-500 italic">No se encontraron integrantes.</p>`;
+    container.innerHTML = `<p class="text-xs opacity-60 italic">No se encontraron asistentes.</p>`;
     return;
   }
 
@@ -351,23 +404,27 @@ export function renderIntegrantsList(onStartEdit) {
     const totalAmount = calculateTotalAmount(seats);
     const isHighlighted = state.currentHighlightedIntegrantId === item.id;
     const seatStatusBadge = item.seatStatus === 'reservado'
-      ? '<span class="text-amber-400 font-bold bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-600/40">Reservado (Pagado)</span>'
-      : '<span class="text-sky-300 font-bold bg-sky-950/60 px-1.5 py-0.5 rounded border border-sky-600/40">Asignado</span>';
+      ? '<span class="text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">Pagado</span>'
+      : '<span class="text-sky-700 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">Asignado</span>';
 
     const card = document.createElement('div');
-    card.className = `p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs border transition cursor-pointer ${isHighlighted ? 'bg-amber-950/40 border-amber-500 ring-1 ring-amber-500' : 'bg-slate-950/90 border-amber-600/30 hover:border-amber-500'}`;
+    card.className = `p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs border transition ${
+      isHighlighted
+        ? 'border-amber-500 ring-1 ring-amber-500 ' + (isDark ? 'bg-amber-950/30' : 'bg-amber-50')
+        : (isDark ? 'bg-slate-800/70 border-slate-700' : 'bg-slate-50 border-slate-200')
+    }`;
     card.innerHTML = `
       <div class="flex items-center gap-3 flex-1">
-        <div class="bg-amber-500 text-slate-950 font-black px-2.5 py-1 rounded-md text-xs font-cinzel">${item.name}</div>
+        <div class="brand-btn-primary font-bold px-2.5 py-1 rounded-md text-xs">${item.name}</div>
         <div>
-          <div class="text-slate-300">DNI: <span class="font-semibold text-white">${item.dni || 'N/A'}</span> | Estado: ${seatStatusBadge}</div>
-          <div class="text-[10px] text-amber-300 font-bold mt-0.5">Butacas: ${seatsText} | <span class="text-emerald-400">Monto: S/ ${totalAmount}.00</span></div>
+          <div>DNI: <span class="font-semibold">${item.dni || 'N/A'}</span> · ${seatStatusBadge}</div>
+          <div class="text-[11px] opacity-80 font-medium mt-0.5">Butacas: <strong>${seatsText}</strong> · <span class="text-emerald-600 font-bold">S/ ${totalAmount}.00</span></div>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button class="btn-edit-integrant bg-indigo-950/80 hover:bg-indigo-900 text-indigo-200 border border-indigo-700 px-2 py-1 rounded-md text-[11px] transition flex items-center gap-1"><i data-lucide="edit-3" class="w-3 h-3"></i> Editar</button>
-        <button class="btn-highlight px-2.5 py-1 rounded-md text-[11px] border transition ${isHighlighted ? 'bg-amber-600 text-slate-950 font-bold border-amber-400' : 'bg-amber-950/80 text-amber-200 border-amber-700'}">${isHighlighted ? 'Ocultar' : 'Ver en Mapa'}</button>
-        <button class="btn-delete-integrant bg-rose-950/60 hover:bg-rose-900 text-rose-300 px-2 py-1 rounded-md text-[11px] transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        <button class="btn-edit-integrant bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-md text-[11px] font-semibold transition flex items-center gap-1"><i data-lucide="edit-3" class="w-3 h-3"></i> Editar</button>
+        <button class="btn-highlight px-2.5 py-1 rounded-md text-[11px] font-semibold border transition ${isHighlighted ? 'bg-amber-500 text-slate-950 border-amber-600' : 'bg-white text-slate-700 border-slate-300'}">${isHighlighted ? 'Ocultar' : 'Ubicar'}</button>
+        <button class="btn-delete-integrant bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-1 rounded-md text-[11px] transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
       </div>
     `;
 
@@ -392,8 +449,8 @@ export function renderIntegrantsList(onStartEdit) {
     card.querySelector('.btn-delete-integrant').addEventListener('click', async (e) => {
       e.stopPropagation();
       const confirmed = await showConfirmModal(
-        'Eliminar Integrante',
-        `¿Deseas eliminar a ${item.name} y liberar sus ${seats.length} butaca(s) asignadas?`,
+        'Eliminar Asistente',
+        `¿Deseas eliminar a ${item.name} y liberar sus ${seats.length} butaca(s)?`,
         'Sí, Eliminar'
       );
       if (confirmed) {
@@ -403,9 +460,9 @@ export function renderIntegrantsList(onStartEdit) {
             state.currentHighlightedIntegrantId = null;
             state.highlightedIntegrantSeats.clear();
           }
-          showToast(`Registro de ${item.name} eliminado correctamente.`, 'success');
+          showToast(`Registro de ${item.name} eliminado.`, 'success');
         } catch {
-          showToast("Error de permisos o conexión al eliminar.", 'error');
+          showToast("Error al eliminar.", 'error');
         }
       }
     });
@@ -419,8 +476,14 @@ export function updateKPIs() {
   let totalSeats = 0, potentialRevenue = 0;
   let available = 0, assigned = 0, reserved = 0, val = 0;
 
-  for (const zone of Object.values(state.eventConfig.zones)) {
-    for (let i = zone.start; i <= zone.end; i++) {
+  // Evitar duplicados si dos zonas tuvieran rangos solapados
+  const countedSeats = new Set();
+
+  for (const zone of (state.eventConfig.zones || [])) {
+    for (let i = Number(zone.start); i <= Number(zone.end); i++) {
+      if (countedSeats.has(i)) continue;
+      countedSeats.add(i);
+
       totalSeats++;
       const price = Number(zone.price || 0);
       potentialRevenue += price;
@@ -474,14 +537,14 @@ export function renderAuthControls() {
       const aDesktop = document.createElement('a');
       aDesktop.href = `#${item.route}`;
       aDesktop.dataset.navRoute = item.route;
-      aDesktop.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-400 hover:text-amber-200 transition';
+      aDesktop.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent transition';
       aDesktop.innerHTML = `<i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i><span>${item.label}</span>`;
       desktopNav.appendChild(aDesktop);
 
       const aMobile = document.createElement('a');
       aMobile.href = `#${item.route}`;
       aMobile.dataset.navRoute = item.route;
-      aMobile.className = 'flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold border border-transparent text-slate-400';
+      aMobile.className = 'flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg text-[10px] font-semibold border border-transparent';
       aMobile.innerHTML = `<i data-lucide="${item.icon}" class="w-4 h-4"></i><span>${item.label}</span>`;
       mobileNav.appendChild(aMobile);
     });
@@ -490,12 +553,12 @@ export function renderAuthControls() {
     mobileNav.classList.add('flex');
 
     const btnLogout = document.createElement('button');
-    btnLogout.className = 'flex items-center gap-1.5 bg-slate-800 hover:bg-rose-950/70 text-slate-300 hover:text-rose-200 text-xs font-medium px-3 py-2 rounded-lg border border-slate-700 transition';
+    btnLogout.className = 'flex items-center gap-1.5 bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 transition';
     btnLogout.innerHTML = `<i data-lucide="log-out" class="w-4 h-4"></i><span class="hidden sm:inline">Salir</span>`;
     btnLogout.addEventListener('click', async () => {
       await logoutUser();
       window.location.hash = '#/evento';
-      showToast('Sesión cerrada correctamente.', 'info');
+      showToast('Sesión cerrada.', 'info');
     });
     authButtonsContainer.appendChild(btnLogout);
   } else {
@@ -504,7 +567,7 @@ export function renderAuthControls() {
 
     const btnLogin = document.createElement('a');
     btnLogin.href = '#/acceso';
-    btnLogin.className = 'flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow-lg transition font-cinzel';
+    btnLogin.className = 'flex items-center gap-1.5 brand-btn-primary font-bold text-xs px-3.5 py-2 rounded-lg shadow-2xs transition';
     btnLogin.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4"></i><span>Acceso Staff</span>`;
     authButtonsContainer.appendChild(btnLogin);
   }

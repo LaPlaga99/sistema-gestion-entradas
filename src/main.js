@@ -11,6 +11,7 @@ import {
 import {
   THEME_PRESETS,
   applyVisualTheme,
+  applyStagePosition,
   refreshIcons,
   showToast,
   showConfirmModal,
@@ -30,7 +31,8 @@ import {
   triggerJSONRestore
 } from './reports.js';
 
-let activePreset = 'gala-dorada';
+let activePreset = 'corporate-light';
+let draftZones = [];
 
 function startEditingIntegrant(item) {
   state.editingIntegrantId = item.id;
@@ -63,62 +65,109 @@ function cancelEditingIntegrant() {
   renderAllGrids();
 }
 
-function populateEventConfigForm() {
-  const cfg = state.eventConfig;
-  const t = cfg.theme || {};
-  activePreset = t.preset || 'gala-dorada';
-
-  document.getElementById('cfg-title').value = cfg.title || '';
-  document.getElementById('cfg-subtitle').value = cfg.subtitle || '';
-  document.getElementById('cfg-map-heading').value = cfg.mapHeading || '';
-  document.getElementById('cfg-stage-label').value = cfg.stageLabel || '';
-
-  document.getElementById('cfg-logo-url').value = cfg.logoUrl || '';
-  document.getElementById('cfg-accent-color').value = t.accentColor || '#f59e0b';
-  document.getElementById('cfg-accent-hex').innerText = (t.accentColor || '#f59e0b').toUpperCase();
-  document.getElementById('cfg-seat-shape').value = t.seatShape || 'square';
-  document.getElementById('cfg-stage-style').value = t.stageStyle || 'curtain';
-
+function renderZoneBuilderRows() {
   const zonesContainer = document.getElementById('cfg-zones-container');
+  if (!zonesContainer) return;
   zonesContainer.innerHTML = '';
 
-  const orderedKeys = ['grid-platinum', 'grid-vip-a', 'grid-vip-b', 'grid-gen-a', 'grid-gen-b', 'grid-gen-c'];
-  orderedKeys.forEach(gridId => {
-    const z = cfg.zones[gridId];
+  draftZones.forEach((z, idx) => {
     const row = document.createElement('div');
-    row.className = 'grid grid-cols-12 gap-2 items-center bg-slate-950/90 p-2.5 rounded-xl border border-slate-800 text-xs';
-    row.dataset.gridId = gridId;
+    row.className = 'grid grid-cols-12 gap-2 items-end bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-800';
     row.innerHTML = `
-      <div class="col-span-6 sm:col-span-3">
-        <label class="text-[10px] text-slate-400 block">Zona</label>
-        <input type="text" class="cfg-z-name w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-bold" value="${z.name}">
+      <div class="col-span-6 sm:col-span-2">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Nombre Zona</label>
+        <input type="text" data-field="name" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-900" value="${z.name}">
       </div>
-      <div class="col-span-6 sm:col-span-3">
-        <label class="text-[10px] text-slate-400 block">Sub-etiqueta</label>
-        <input type="text" placeholder="Opcional" class="cfg-z-tag w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200" value="${z.tag || ''}">
+      <div class="col-span-6 sm:col-span-2">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Sub-etiqueta</label>
+        <input type="text" data-field="tag" placeholder="Opcional" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-800" value="${z.tag || ''}">
+      </div>
+      <div class="col-span-4 sm:col-span-1">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Color</label>
+        <input type="color" data-field="badgeColor" class="w-full h-8 rounded bg-white border border-slate-300 cursor-pointer" value="${z.badgeColor || '#1e3a8a'}">
+      </div>
+      <div class="col-span-4 sm:col-span-1">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Precio</label>
+        <input type="number" min="0" data-field="price" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-900" value="${z.price}">
+      </div>
+      <div class="col-span-4 sm:col-span-1">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Desde #</label>
+        <input type="number" min="1" data-field="start" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900" value="${z.start}">
+      </div>
+      <div class="col-span-4 sm:col-span-1">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Hasta #</label>
+        <input type="number" min="1" data-field="end" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900" value="${z.end}">
+      </div>
+      <div class="col-span-4 sm:col-span-1">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Cols/Fila</label>
+        <input type="number" min="2" max="30" data-field="cols" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900" value="${z.cols || 12}">
       </div>
       <div class="col-span-4 sm:col-span-2">
-        <label class="text-[10px] text-slate-400 block">Precio (S/)</label>
-        <input type="number" min="0" step="1" class="cfg-z-price w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-amber-300 font-bold" value="${z.price}">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Ancho Bloque</label>
+        <select data-field="span" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900">
+          <option value="3" ${Number(z.span) === 3 ? 'selected' : ''}>25% (Lateral)</option>
+          <option value="4" ${Number(z.span) === 4 ? 'selected' : ''}>33% (Tercio)</option>
+          <option value="6" ${Number(z.span) === 6 ? 'selected' : ''}>50% (Central)</option>
+          <option value="12" ${Number(z.span) === 12 ? 'selected' : ''}>100% (Completo)</option>
+        </select>
       </div>
-      <div class="col-span-4 sm:col-span-2">
-        <label class="text-[10px] text-slate-400 block">Inicio #</label>
-        <input type="number" min="1" class="cfg-z-start w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200" value="${z.start}">
-      </div>
-      <div class="col-span-4 sm:col-span-2">
-        <label class="text-[10px] text-slate-400 block">Fin #</label>
-        <input type="number" min="1" class="cfg-z-end w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-slate-200" value="${z.end}">
+      <div class="col-span-12 sm:col-span-1 flex justify-end gap-1">
+        <button type="button" class="btn-remove-zone bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 p-2 rounded-lg transition" title="Eliminar zona">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
       </div>
     `;
+
+    row.querySelectorAll('input, select').forEach(input => {
+      input.addEventListener('input', () => {
+        const field = input.dataset.field;
+        if (['price', 'start', 'end', 'cols', 'span'].includes(field)) {
+          draftZones[idx][field] = Number(input.value);
+        } else {
+          draftZones[idx][field] = input.value;
+        }
+      });
+    });
+
+    row.querySelector('.btn-remove-zone').addEventListener('click', () => {
+      if (draftZones.length <= 1) {
+        return showToast("El plano debe tener al menos una zona.", 'warning');
+      }
+      draftZones.splice(idx, 1);
+      renderZoneBuilderRows();
+    });
+
     zonesContainer.appendChild(row);
   });
   refreshIcons();
 }
 
+function populateEventConfigForm() {
+  const cfg = state.eventConfig;
+  const t = cfg.theme || {};
+  activePreset = t.preset || 'corporate-light';
+  draftZones = JSON.parse(JSON.stringify(cfg.zones || DEFAULT_EVENT_CONFIG.zones));
+
+  document.getElementById('cfg-title').value = cfg.title || '';
+  document.getElementById('cfg-subtitle').value = cfg.subtitle || '';
+  document.getElementById('cfg-map-heading').value = cfg.mapHeading || '';
+  document.getElementById('cfg-stage-label').value = cfg.stageLabel || '';
+  document.getElementById('cfg-stage-position').value = cfg.stagePosition || 'top';
+  document.getElementById('cfg-logo-url').value = cfg.logoUrl || '';
+
+  document.getElementById('cfg-accent-color').value = t.accentColor || '#1e3a8a';
+  document.getElementById('cfg-bg-page').value = t.bgPage || '#f1f5f9';
+  document.getElementById('cfg-bg-surface').value = t.bgSurface || '#ffffff';
+  document.getElementById('cfg-seat-shape').value = t.seatShape || 'rounded';
+  document.getElementById('cfg-stage-style').value = t.stageStyle || 'modern';
+
+  renderZoneBuilderRows();
+}
+
 async function handleResetMap() {
   const confirmed = await showConfirmModal(
-    'Reiniciar Mapa Completo',
-    'Esta acción liberará todas las butacas y eliminará todos los registros de integrantes. No se puede deshacer.',
+    'Reiniciar Sala Completa',
+    'Esta acción liberará todas las butacas y eliminará todos los registros de asistentes.',
     'Sí, Reiniciar Todo'
   );
   if (!confirmed) return;
@@ -130,9 +179,9 @@ async function handleResetMap() {
     state.currentHighlightedIntegrantId = null;
     state.editingIntegrantId = null;
     updateOperatorSeatsDisplay();
-    showToast("Mapa e integrantes reiniciados con éxito.", 'success');
+    showToast("Sala reiniciada con éxito.", 'success');
   } catch {
-    showToast("Error al reiniciar. Solo el administrador principal tiene permisos.", 'error');
+    showToast("Error al reiniciar. Verifica tus permisos.", 'error');
   }
 }
 
@@ -146,6 +195,24 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   window.addEventListener('hashchange', handleRouteChange);
 
+  // Interruptor rápido Tema Blanco / Tema Oscuro en la barra superior
+  document.getElementById('btn-toggle-theme-mode')?.addEventListener('click', () => {
+    const currentMode = state.eventConfig.theme?.mode || 'light';
+    const nextPresetKey = currentMode === 'light' ? 'midnight-pro' : 'corporate-light';
+    const nextTheme = {
+      ...state.eventConfig.theme,
+      ...THEME_PRESETS[nextPresetKey],
+      preset: nextPresetKey
+    };
+    state.eventConfig.theme = nextTheme;
+    try {
+      localStorage.setItem('cached_event_theme', JSON.stringify(nextTheme));
+    } catch {}
+    applyEventConfigToUI();
+    renderAllGrids();
+    renderIntegrantsList(startEditingIntegrant);
+  });
+
   document.getElementById('btn-exit-preview').addEventListener('click', () => {
     window.location.hash = '#/taquilla';
   });
@@ -156,20 +223,38 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-system-restore').addEventListener('click', triggerJSONRestore);
   document.getElementById('btn-system-reset').addEventListener('click', handleResetMap);
 
-  // Vista previa en vivo del diseñador White-Label
+  document.getElementById('btn-add-zone')?.addEventListener('click', () => {
+    const maxSeat = draftZones.reduce((max, z) => Math.max(max, Number(z.end || 0)), 0);
+    draftZones.push({
+      id: `zone-${Date.now()}`,
+      name: `SECTOR ${draftZones.length + 1}`,
+      tag: '',
+      price: 25,
+      start: maxSeat + 1,
+      end: maxSeat + 60,
+      cols: 12,
+      span: 4,
+      badgeColor: '#1e3a8a'
+    });
+    renderZoneBuilderRows();
+  });
+
   const previewThemeFromForm = () => {
-    const accentColor = document.getElementById('cfg-accent-color').value;
-    document.getElementById('cfg-accent-hex').innerText = accentColor.toUpperCase();
-    const presetObj = THEME_PRESETS[activePreset] || {};
+    const bgPage = document.getElementById('cfg-bg-page').value;
+    const isDark = document.documentElement.dataset.themeMode === 'dark' && bgPage === '#0f172a';
     applyVisualTheme({
+      mode: isDark ? 'dark' : 'light',
       preset: activePreset,
-      accentColor,
-      accentLight: presetObj.accentLight || accentColor,
-      bgPage: presetObj.bgPage || '#020617',
-      bgSurface: presetObj.bgSurface || '#0f172a',
+      accentColor: document.getElementById('cfg-accent-color').value,
+      accentText: '#ffffff',
+      bgPage,
+      bgSurface: document.getElementById('cfg-bg-surface').value,
+      textPrimary: isDark ? '#f8fafc' : '#0f172a',
       seatShape: document.getElementById('cfg-seat-shape').value,
       stageStyle: document.getElementById('cfg-stage-style').value
     }, document.getElementById('cfg-logo-url').value);
+    applyStagePosition(document.getElementById('cfg-stage-position').value);
+    refreshIcons();
   };
 
   document.querySelectorAll('.theme-preset-btn').forEach(btn => {
@@ -178,12 +263,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const preset = THEME_PRESETS[activePreset];
       if (preset) {
         document.getElementById('cfg-accent-color').value = preset.accentColor;
-        previewThemeFromForm();
+        document.getElementById('cfg-bg-page').value = preset.bgPage;
+        document.getElementById('cfg-bg-surface').value = preset.bgSurface;
+        document.documentElement.dataset.themeMode = preset.mode;
+        applyVisualTheme(preset, document.getElementById('cfg-logo-url').value);
+        refreshIcons();
       }
     });
   });
 
-  ['cfg-accent-color', 'cfg-seat-shape', 'cfg-stage-style', 'cfg-logo-url'].forEach(id => {
+  ['cfg-accent-color', 'cfg-bg-page', 'cfg-bg-surface', 'cfg-seat-shape', 'cfg-stage-style', 'cfg-logo-url', 'cfg-stage-position'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', previewThemeFromForm);
   });
 
@@ -191,45 +280,40 @@ document.addEventListener('DOMContentLoaded', () => {
     state.eventConfig = JSON.parse(JSON.stringify(DEFAULT_EVENT_CONFIG));
     populateEventConfigForm();
     applyEventConfigToUI();
-    showToast("Valores por defecto cargados. Guarda en Firebase para aplicar.", 'info');
+    showToast("Plantilla base cargada. Guarda para aplicar en la nube.", 'info');
   });
 
   document.getElementById('event-config-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btnSave = document.getElementById('btn-save-config');
-    const updatedZones = JSON.parse(JSON.stringify(state.eventConfig.zones));
+    const bgPage = document.getElementById('cfg-bg-page').value;
+    const isDark = activePreset === 'midnight-pro' || bgPage === '#0f172a';
 
-    document.querySelectorAll('#cfg-zones-container > div').forEach(row => {
-      const gridId = row.dataset.gridId;
-      updatedZones[gridId] = {
-        ...updatedZones[gridId],
-        name: row.querySelector('.cfg-z-name').value.trim().toUpperCase(),
-        tag: row.querySelector('.cfg-z-tag').value.trim().toUpperCase(),
-        price: Number(row.querySelector('.cfg-z-price').value) || 0,
-        start: Number(row.querySelector('.cfg-z-start').value) || 1,
-        end: Number(row.querySelector('.cfg-z-end').value) || 1
-      };
-    });
-
-    const accentColor = document.getElementById('cfg-accent-color').value;
-    const presetObj = THEME_PRESETS[activePreset] || {};
+    const cleanZones = draftZones.map(z => ({
+      ...z,
+      name: (z.name || 'ZONA').trim().toUpperCase(),
+      tag: (z.tag || '').trim().toUpperCase()
+    }));
 
     const payload = {
       title: document.getElementById('cfg-title').value.trim(),
       subtitle: document.getElementById('cfg-subtitle').value.trim().toUpperCase(),
       mapHeading: document.getElementById('cfg-map-heading').value.trim().toUpperCase(),
       stageLabel: document.getElementById('cfg-stage-label').value.trim().toUpperCase(),
+      stagePosition: document.getElementById('cfg-stage-position').value,
       logoUrl: document.getElementById('cfg-logo-url').value.trim(),
       theme: {
+        mode: isDark ? 'dark' : 'light',
         preset: activePreset,
-        accentColor,
-        accentLight: presetObj.accentLight || accentColor,
-        bgPage: presetObj.bgPage || '#020617',
-        bgSurface: presetObj.bgSurface || '#0f172a',
+        accentColor: document.getElementById('cfg-accent-color').value,
+        accentText: isDark ? '#0f172a' : '#ffffff',
+        bgPage,
+        bgSurface: document.getElementById('cfg-bg-surface').value,
+        textPrimary: isDark ? '#f8fafc' : '#0f172a',
         seatShape: document.getElementById('cfg-seat-shape').value,
         stageStyle: document.getElementById('cfg-stage-style').value
       },
-      zones: updatedZones,
+      zones: cleanZones,
       updatedAt: new Date().toISOString()
     };
 
@@ -237,12 +321,12 @@ document.addEventListener('DOMContentLoaded', () => {
       btnSave.innerText = "Guardando...";
       btnSave.disabled = true;
       await saveEventConfig(payload);
-      showToast("Configuración y diseño guardados en tiempo real.", 'success');
+      showToast("Estructura y diseño guardados.", 'success');
       window.location.hash = '#/taquilla';
     } catch {
-      showToast("Error de permisos al guardar la configuración.", 'error');
+      showToast("Error de permisos al guardar.", 'error');
     } finally {
-      btnSave.innerText = "Guardar Cambios en Firebase";
+      btnSave.innerText = "Guardar Estructura y Diseño";
       btnSave.disabled = false;
     }
   });
@@ -259,12 +343,12 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.innerText = "Verificando...";
       btn.disabled = true;
       await loginUser(email, password);
-      showToast('Bienvenido al panel operativo.', 'success');
+      showToast('Sesión iniciada correctamente.', 'success');
     } catch {
       errorEl.innerText = "Credenciales incorrectas o usuario no autorizado.";
       errorEl.classList.remove('hidden');
     } finally {
-      btn.innerText = "Ingresar al Panel";
+      btn.innerText = "Ingresar al Sistema";
       btn.disabled = false;
     }
   });
@@ -275,7 +359,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const seatStatus = document.getElementById('op-seat-status').value;
     const seatsArray = Array.from(state.operatorSelectedSeats).sort((a, b) => a - b);
 
-    if (!name) return showToast("Ingresa el nombre del integrante.", 'warning');
+    if (!name) return showToast("Ingresa el nombre del asistente.", 'warning');
     if (seatsArray.length === 0) return showToast("Selecciona al menos una butaca en el mapa.", 'warning');
 
     try {
@@ -289,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
       );
       cancelEditingIntegrant();
     } catch {
-      showToast("Error al guardar en la base de datos. Verifica tus permisos.", 'error');
+      showToast("Error al guardar en la base de datos.", 'error');
     }
   });
 
@@ -324,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (user && (state.currentUserRole === 'admin' || state.currentUserRole === 'operator')) {
         syncText.innerText = `${state.currentUserRole.toUpperCase()}: ${user.email}`;
-        syncIndicator.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        syncIndicator.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
         if (!window.location.hash || window.location.hash === '#/acceso' || window.location.hash === '#/evento') {
           window.location.hash = '#/taquilla';
         }
