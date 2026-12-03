@@ -29,7 +29,6 @@ export function applyVisualTheme(theme = {}, logoUrl = '') {
   root.style.setProperty('--brand-text-primary', textPrimary);
   root.dataset.themeMode = isDark ? 'dark' : 'light';
 
-  // Actualizar botón de interruptor Tema Blanco / Oscuro en cabecera
   const modeIcon = document.getElementById('theme-mode-icon');
   const modeLabel = document.getElementById('theme-mode-label');
   if (modeIcon && modeLabel) {
@@ -37,18 +36,15 @@ export function applyVisualTheme(theme = {}, logoUrl = '') {
     modeLabel.innerText = isDark ? 'Blanco' : 'Oscuro';
   }
 
-  // Forma de butacas
   const radiusMap = { square: '2px', rounded: '5px', circle: '9999px' };
   root.style.setProperty('--seat-radius', radiusMap[theme.seatShape] || '5px');
 
-  // Estilo de escenario
   const stageBanner = document.getElementById('stage-banner');
   if (stageBanner) {
     stageBanner.classList.remove('stage-style-modern', 'stage-style-curtain', 'stage-style-minimal');
     stageBanner.classList.add(`stage-style-${theme.stageStyle || 'modern'}`);
   }
 
-  // Logotipo
   const logoImg = document.getElementById('header-custom-logo');
   const defaultIcon = document.getElementById('header-default-icon');
   if (logoImg && defaultIcon) {
@@ -66,9 +62,17 @@ export function applyVisualTheme(theme = {}, logoUrl = '') {
 export function applyStagePosition(position = 'top') {
   const wrapper = document.getElementById('stage-and-zones-wrapper');
   const stageBanner = document.getElementById('stage-banner');
-  const board = document.getElementById('dynamic-zones-board');
-  if (!wrapper || !stageBanner || !board) return;
+  const venueLayout = state.eventConfig.venueLayout || 'theater';
+  if (!wrapper || !stageBanner) return;
 
+  // En modo Estadio Circular el escenario va integrado dentro del campo central
+  if (venueLayout === 'stadium') {
+    stageBanner.classList.add('hidden');
+    wrapper.className = 'flex flex-col gap-6';
+    return;
+  }
+
+  stageBanner.classList.remove('hidden');
   wrapper.className = 'flex gap-6 items-center';
   stageBanner.className = `stage-style-${state.eventConfig.theme?.stageStyle || 'modern'} rounded-xl text-center transition-all`;
 
@@ -83,7 +87,7 @@ export function applyStagePosition(position = 'top') {
     stageBanner.classList.add('w-full', 'lg:w-36', 'shrink-0', 'flex', 'items-center', 'justify-center', 'p-4');
   } else if (position === 'center') {
     wrapper.classList.add('flex-col');
-    stageBanner.classList.add('w-64', 'h-24', 'mx-auto', 'rounded-full', 'flex', 'items-center', 'justify-center', 'px-6', 'shadow-lg');
+    stageBanner.classList.add('w-64', 'h-20', 'mx-auto', 'rounded-full', 'flex', 'items-center', 'justify-center', 'px-6', 'shadow-md');
   } else {
     wrapper.classList.add('flex-col');
     stageBanner.classList.add('w-full', 'max-w-3xl', 'mx-auto', 'py-3.5', 'px-6');
@@ -258,6 +262,112 @@ export function updateOperatorSeatsDisplay() {
   display.value = sorted.length > 0 ? sorted.map(s => `#${s}`).join(', ') : '';
 }
 
+function buildZoneCardElement(zone, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth = false }) {
+  const spanMap = {
+    3: 'lg:col-span-3',
+    4: 'lg:col-span-4',
+    6: 'lg:col-span-6',
+    8: 'lg:col-span-8',
+    12: 'lg:col-span-12'
+  };
+
+  const card = document.createElement('div');
+  const colSpanClass = forceFullWidth ? 'w-full' : (spanMap[Number(zone.span)] || 'lg:col-span-4');
+  card.className = `${colSpanClass} rounded-xl p-3 border shadow-2xs flex flex-col ${isDark ? 'bg-slate-900/75 border-slate-700' : 'bg-slate-50/90 border-slate-200'}`;
+
+  const badgeColor = zone.badgeColor || '#1e3a8a';
+  const header = document.createElement('div');
+  header.className = 'rounded-lg px-3 py-1.5 mb-2.5 text-center text-white shadow-2xs';
+  header.style.backgroundColor = badgeColor;
+  header.innerHTML = `
+    ${zone.tag ? `<div class="text-[10px] font-bold uppercase tracking-wider opacity-85">${zone.tag}</div>` : ''}
+    <div class="text-xs sm:text-sm font-extrabold tracking-wide">${zone.name} · S/ ${zone.price}</div>
+  `;
+  card.appendChild(header);
+
+  const grid = document.createElement('div');
+  grid.className = 'dynamic-seat-grid flex-1 content-start';
+  grid.style.setProperty('--zone-cols', Number(zone.cols) || 12);
+
+  const fragment = document.createDocumentFragment();
+
+  for (let i = Number(zone.start); i <= Number(zone.end); i++) {
+    const rawSeatInfo = state.seatsData[i];
+    let status = 'disponible';
+    let seatOwner = '';
+
+    if (rawSeatInfo) {
+      if (!isStaff && rawSeatInfo.status === 'asignado') {
+        status = 'disponible';
+      } else {
+        status = rawSeatInfo.status || 'disponible';
+        seatOwner = isStaff ? (rawSeatInfo.clientName || '').toLowerCase() : '';
+      }
+    }
+
+    if (statusFilter !== 'all' && status !== statusFilter) continue;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerText = i;
+
+    if (searchTerm) {
+      const matchesSeatNum = i.toString().includes(searchTerm);
+      const matchesOwner = isStaff && seatOwner.includes(searchTerm);
+      btn.style.opacity = (matchesSeatNum || matchesOwner) ? '1' : '0.18';
+    } else {
+      btn.style.opacity = '1';
+    }
+
+    let colorClasses = 'seat-available';
+    if (isStaff && state.highlightedIntegrantSeats.has(i)) {
+      colorClasses = 'seat-highlighted';
+    } else if (isStaff && state.operatorSelectedSeats.has(i)) {
+      colorClasses = 'seat-selected';
+    } else if (status === 'reservado') {
+      colorClasses = 'seat-reserved';
+      if (!isStaff) btn.classList.add('cursor-not-allowed');
+    } else if (status === 'asignado') {
+      colorClasses = 'seat-assigned';
+    }
+
+    btn.title = (isStaff && rawSeatInfo?.clientName)
+      ? `Butaca #${i} (${zone.name} - S/ ${zone.price}) | ${status.toUpperCase()}: ${rawSeatInfo.clientName}`
+      : `Butaca #${i} | ${zone.name} (S/ ${zone.price}) - ${status === 'reservado' ? 'Ocupada' : 'Disponible'}`;
+
+    btn.className = `seat-btn ${colorClasses}`;
+
+    btn.addEventListener('click', () => {
+      if (isStaff) {
+        if (status !== 'disponible' && !state.operatorSelectedSeats.has(i)) {
+          const ownerLabel = rawSeatInfo?.clientName ? ` a ${rawSeatInfo.clientName}` : '';
+          showToast(`La butaca #${i} ya está ${status}${ownerLabel}.`, 'warning');
+          return;
+        }
+        if (state.operatorSelectedSeats.has(i)) {
+          state.operatorSelectedSeats.delete(i);
+        } else {
+          state.operatorSelectedSeats.add(i);
+        }
+        updateOperatorSeatsDisplay();
+        renderAllGrids();
+      } else {
+        if (status === 'reservado') {
+          showToast(`La butaca #${i} (${zone.name}) ya se encuentra ocupada.`, 'warning');
+        } else {
+          showToast(`Butaca #${i} (${zone.name} - S/ ${zone.price}.00) disponible.`, 'info');
+        }
+      }
+    });
+
+    fragment.appendChild(btn);
+  }
+
+  grid.appendChild(fragment);
+  card.appendChild(grid);
+  return card;
+}
+
 export function renderAllGrids() {
   const board = document.getElementById('dynamic-zones-board');
   if (!board) return;
@@ -267,116 +377,112 @@ export function renderAllGrids() {
   const statusFilter = document.getElementById('filter-status').value || 'all';
   const isStaff = getEffectiveStaffMode();
   const isDark = state.eventConfig.theme?.mode === 'dark';
+  const venueLayout = state.eventConfig.venueLayout || 'theater';
 
+  const visibleZones = (state.eventConfig.zones || []).filter(z => zoneFilter === 'ALL' || z.id === zoneFilter);
   board.innerHTML = '';
 
-  const spanMap = {
-    3: 'lg:col-span-3',
-    4: 'lg:col-span-4',
-    6: 'lg:col-span-6',
-    8: 'lg:col-span-8',
-    12: 'lg:col-span-12'
-  };
+  // MODO 1: ESTADIO CIRCULAR / COLISEO 360° + ZONAS DE CANCHA
+  if (venueLayout === 'stadium') {
+    const arenaWrapper = document.createElement('div');
+    arenaWrapper.className = `rounded-[2.5rem] p-4 sm:p-6 border-2 space-y-4 ${isDark ? 'bg-slate-900/50 border-slate-700' : 'bg-slate-100/70 border-slate-300'}`;
 
-  (state.eventConfig.zones || []).forEach(zone => {
-    if (zoneFilter !== 'ALL' && zone.id !== zoneFilter) return;
+    const northZones = visibleZones.filter(z => z.sector === 'north');
+    const westZones  = visibleZones.filter(z => z.sector === 'west');
+    const fieldZones = visibleZones.filter(z => z.sector === 'field');
+    const eastZones  = visibleZones.filter(z => z.sector === 'east');
+    const southZones = visibleZones.filter(z => z.sector === 'south');
 
-    const card = document.createElement('div');
-    const colSpanClass = spanMap[Number(zone.span)] || 'lg:col-span-4';
-    card.className = `${colSpanClass} rounded-xl p-3 border shadow-2xs flex flex-col ${isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50/90 border-slate-200'}`;
-
-    const badgeColor = zone.badgeColor || '#1e3a8a';
-    const header = document.createElement('div');
-    header.className = 'rounded-lg px-3 py-1.5 mb-3 text-center text-white shadow-2xs';
-    header.style.backgroundColor = badgeColor;
-    header.innerHTML = `
-      ${zone.tag ? `<div class="text-[10px] font-bold uppercase tracking-wider opacity-85">${zone.tag}</div>` : ''}
-      <div class="text-xs sm:text-sm font-extrabold tracking-wide">${zone.name} · S/ ${zone.price}</div>
-    `;
-    card.appendChild(header);
-
-    const grid = document.createElement('div');
-    grid.className = 'dynamic-seat-grid flex-1 content-start';
-    grid.style.setProperty('--zone-cols', Number(zone.cols) || 12);
-
-    const fragment = document.createDocumentFragment();
-
-    for (let i = Number(zone.start); i <= Number(zone.end); i++) {
-      const rawSeatInfo = state.seatsData[i];
-      let status = 'disponible';
-      let seatOwner = '';
-
-      if (rawSeatInfo) {
-        if (!isStaff && rawSeatInfo.status === 'asignado') {
-          status = 'disponible';
-        } else {
-          status = rawSeatInfo.status || 'disponible';
-          seatOwner = isStaff ? (rawSeatInfo.clientName || '').toLowerCase() : '';
-        }
-      }
-
-      if (statusFilter !== 'all' && status !== statusFilter) continue;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.innerText = i;
-
-      if (searchTerm) {
-        const matchesSeatNum = i.toString().includes(searchTerm);
-        const matchesOwner = isStaff && seatOwner.includes(searchTerm);
-        btn.style.opacity = (matchesSeatNum || matchesOwner) ? '1' : '0.18';
-      } else {
-        btn.style.opacity = '1';
-      }
-
-      let colorClasses = 'seat-available';
-      if (isStaff && state.highlightedIntegrantSeats.has(i)) {
-        colorClasses = 'seat-highlighted';
-      } else if (isStaff && state.operatorSelectedSeats.has(i)) {
-        colorClasses = 'seat-selected';
-      } else if (status === 'reservado') {
-        colorClasses = 'seat-reserved';
-        if (!isStaff) btn.classList.add('cursor-not-allowed');
-      } else if (status === 'asignado') {
-        colorClasses = 'seat-assigned';
-      }
-
-      btn.title = (isStaff && rawSeatInfo?.clientName)
-        ? `Butaca #${i} (${zone.name} - S/ ${zone.price}) | ${status.toUpperCase()}: ${rawSeatInfo.clientName}`
-        : `Butaca #${i} | ${zone.name} (S/ ${zone.price}) - ${status === 'reservado' ? 'Ocupada' : 'Disponible'}`;
-
-      btn.className = `seat-btn ${colorClasses}`;
-
-      btn.addEventListener('click', () => {
-        if (isStaff) {
-          if (status !== 'disponible' && !state.operatorSelectedSeats.has(i)) {
-            const ownerLabel = rawSeatInfo?.clientName ? ` a ${rawSeatInfo.clientName}` : '';
-            showToast(`La butaca #${i} ya está ${status}${ownerLabel}.`, 'warning');
-            return;
-          }
-          if (state.operatorSelectedSeats.has(i)) {
-            state.operatorSelectedSeats.delete(i);
-          } else {
-            state.operatorSelectedSeats.add(i);
-          }
-          updateOperatorSeatsDisplay();
-          renderAllGrids();
-        } else {
-          if (status === 'reservado') {
-            showToast(`La butaca #${i} (${zone.name}) ya se encuentra ocupada.`, 'warning');
-          } else {
-            showToast(`Butaca #${i} (${zone.name} - S/ ${zone.price}.00) disponible.`, 'info');
-          }
-        }
-      });
-
-      fragment.appendChild(btn);
+    // Tribuna Norte
+    if (northZones.length > 0) {
+      const northRow = document.createElement('div');
+      northRow.className = 'max-w-4xl mx-auto space-y-3';
+      northZones.forEach(z => northRow.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true })));
+      arenaWrapper.appendChild(northRow);
     }
 
-    grid.appendChild(fragment);
-    card.appendChild(grid);
-    board.appendChild(card);
+    // Franja Central: Occidente + Campo/Cancha + Oriente
+    const middleRow = document.createElement('div');
+    middleRow.className = 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-center';
+
+    const westCol = document.createElement('div');
+    westCol.className = 'lg:col-span-3 space-y-3';
+    westZones.forEach(z => westCol.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true })));
+
+    const fieldCol = document.createElement('div');
+    fieldCol.className = `lg:col-span-6 rounded-3xl p-4 border-2 border-dashed space-y-3 ${isDark ? 'bg-emerald-950/20 border-emerald-700/50' : 'bg-emerald-50/60 border-emerald-300'}`;
+    fieldCol.innerHTML = `
+      <div class="stage-style-${state.eventConfig.theme?.stageStyle || 'modern'} py-2.5 px-4 rounded-xl text-center font-extrabold text-xs sm:text-sm tracking-widest uppercase">
+        ${state.eventConfig.stageLabel || 'ESCENARIO / CAMPO CENTRAL'}
+      </div>
+    `;
+    fieldZones.forEach(z => fieldCol.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true })));
+
+    const eastCol = document.createElement('div');
+    eastCol.className = 'lg:col-span-3 space-y-3';
+    eastZones.forEach(z => eastCol.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true })));
+
+    middleRow.appendChild(westCol);
+    middleRow.appendChild(fieldCol);
+    middleRow.appendChild(eastCol);
+    arenaWrapper.appendChild(middleRow);
+
+    // Tribuna Sur
+    if (southZones.length > 0) {
+      const southRow = document.createElement('div');
+      southRow.className = 'max-w-4xl mx-auto space-y-3';
+      southZones.forEach(z => southRow.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true })));
+      arenaWrapper.appendChild(southRow);
+    }
+
+    board.appendChild(arenaWrapper);
+    return;
+  }
+
+  // MODO 2: TEATRO / AUDITORIO AGRUPADO POR NIVELES Y PISOS
+  if (venueLayout === 'theater') {
+    const levelsMap = new Map();
+    visibleZones.forEach(z => {
+      const lvl = z.level || 'Nivel 1 · Principal';
+      if (!levelsMap.has(lvl)) levelsMap.set(lvl, []);
+      levelsMap.get(lvl).push(z);
+    });
+
+    const stack = document.createElement('div');
+    stack.className = 'space-y-6';
+
+    levelsMap.forEach((zonesInLevel, levelName) => {
+      const levelBox = document.createElement('div');
+      levelBox.className = `rounded-2xl p-4 border space-y-3 ${isDark ? 'bg-slate-900/40 border-slate-700/80' : 'bg-slate-100/50 border-slate-200'}`;
+      levelBox.innerHTML = `
+        <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider opacity-75">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>${levelName}</span>
+        </div>
+      `;
+
+      const gridRow = document.createElement('div');
+      gridRow.className = 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-start';
+      zonesInLevel.forEach(z => {
+        gridRow.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark }));
+      });
+
+      levelBox.appendChild(gridRow);
+      stack.appendChild(levelBox);
+    });
+
+    board.appendChild(stack);
+    refreshIcons();
+    return;
+  }
+
+  // MODO 3: CUADRÍCULA LIBRE
+  const freeGrid = document.createElement('div');
+  freeGrid.className = 'grid grid-cols-1 lg:grid-cols-12 gap-4 items-start';
+  visibleZones.forEach(z => {
+    freeGrid.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark }));
   });
+  board.appendChild(freeGrid);
 }
 
 export function renderIntegrantsList(onStartEdit) {
@@ -475,8 +581,6 @@ export function renderIntegrantsList(onStartEdit) {
 export function updateKPIs() {
   let totalSeats = 0, potentialRevenue = 0;
   let available = 0, assigned = 0, reserved = 0, val = 0;
-
-  // Evitar duplicados si dos zonas tuvieran rangos solapados
   const countedSeats = new Set();
 
   for (const zone of (state.eventConfig.zones || [])) {

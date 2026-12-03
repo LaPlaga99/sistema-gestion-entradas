@@ -2,6 +2,7 @@ import './style.css';
 import {
   state,
   DEFAULT_EVENT_CONFIG,
+  VENUE_TEMPLATES,
   loginUser,
   saveEventConfig,
   saveIntegrantAssignment,
@@ -79,42 +80,51 @@ function renderZoneBuilderRows() {
         <input type="text" data-field="name" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-900" value="${z.name}">
       </div>
       <div class="col-span-6 sm:col-span-2">
-        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Sub-etiqueta</label>
-        <input type="text" data-field="tag" placeholder="Opcional" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-800" value="${z.tag || ''}">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Nivel / Piso</label>
+        <input type="text" data-field="level" placeholder="Ej. Nivel 1 · Platea" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-800" value="${z.level || 'Nivel 1 · Principal'}">
       </div>
-      <div class="col-span-4 sm:col-span-1">
+      <div class="col-span-6 sm:col-span-2">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Sector Estadio / Ancho</label>
+        <div class="flex gap-1">
+          <select data-field="sector" class="w-1/2 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900" title="Sector en Estadio">
+            <option value="north" ${z.sector === 'north' ? 'selected' : ''}>Norte</option>
+            <option value="south" ${z.sector === 'south' ? 'selected' : ''}>Sur</option>
+            <option value="west" ${z.sector === 'west' ? 'selected' : ''}>Occid.</option>
+            <option value="east" ${z.sector === 'east' ? 'selected' : ''}>Oriente</option>
+            <option value="field" ${(z.sector || 'field') === 'field' ? 'selected' : ''}>Cancha/Centro</option>
+          </select>
+          <select data-field="span" class="w-1/2 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900" title="Ancho en Teatro">
+            <option value="3" ${Number(z.span) === 3 ? 'selected' : ''}>25%</option>
+            <option value="4" ${Number(z.span) === 4 ? 'selected' : ''}>33%</option>
+            <option value="6" ${Number(z.span) === 6 ? 'selected' : ''}>50%</option>
+            <option value="12" ${Number(z.span) === 12 ? 'selected' : ''}>100%</option>
+          </select>
+        </div>
+      </div>
+      <div class="col-span-3 sm:col-span-1">
         <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Color</label>
         <input type="color" data-field="badgeColor" class="w-full h-8 rounded bg-white border border-slate-300 cursor-pointer" value="${z.badgeColor || '#1e3a8a'}">
       </div>
-      <div class="col-span-4 sm:col-span-1">
+      <div class="col-span-3 sm:col-span-1">
         <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Precio</label>
         <input type="number" min="0" data-field="price" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-900" value="${z.price}">
       </div>
       <div class="col-span-4 sm:col-span-1">
         <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Desde #</label>
-        <input type="number" min="1" data-field="start" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900" value="${z.start}">
+        <input type="number" min="1" data-field="start" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900" value="${z.start}">
       </div>
       <div class="col-span-4 sm:col-span-1">
         <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Hasta #</label>
-        <input type="number" min="1" data-field="end" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900" value="${z.end}">
+        <input type="number" min="1" data-field="end" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900" value="${z.end}">
       </div>
       <div class="col-span-4 sm:col-span-1">
         <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Cols/Fila</label>
-        <input type="number" min="2" max="30" data-field="cols" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900" value="${z.cols || 12}">
-      </div>
-      <div class="col-span-4 sm:col-span-2">
-        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Ancho Bloque</label>
-        <select data-field="span" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900">
-          <option value="3" ${Number(z.span) === 3 ? 'selected' : ''}>25% (Lateral)</option>
-          <option value="4" ${Number(z.span) === 4 ? 'selected' : ''}>33% (Tercio)</option>
-          <option value="6" ${Number(z.span) === 6 ? 'selected' : ''}>50% (Central)</option>
-          <option value="12" ${Number(z.span) === 12 ? 'selected' : ''}>100% (Completo)</option>
-        </select>
+        <input type="number" min="2" max="35" data-field="cols" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900" value="${z.cols || 12}">
       </div>
       <div class="col-span-12 sm:col-span-1 flex justify-end gap-1">
-        <button type="button" class="btn-remove-zone bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 p-2 rounded-lg transition" title="Eliminar zona">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
-        </button>
+        <button type="button" class="btn-move-up bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 p-1.5 rounded-lg" title="Subir"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
+        <button type="button" class="btn-move-down bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 p-1.5 rounded-lg" title="Bajar"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
+        <button type="button" class="btn-remove-zone bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 p-1.5 rounded-lg" title="Eliminar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
       </div>
     `;
 
@@ -127,6 +137,18 @@ function renderZoneBuilderRows() {
           draftZones[idx][field] = input.value;
         }
       });
+    });
+
+    row.querySelector('.btn-move-up').addEventListener('click', () => {
+      if (idx === 0) return;
+      [draftZones[idx - 1], draftZones[idx]] = [draftZones[idx], draftZones[idx - 1]];
+      renderZoneBuilderRows();
+    });
+
+    row.querySelector('.btn-move-down').addEventListener('click', () => {
+      if (idx === draftZones.length - 1) return;
+      [draftZones[idx + 1], draftZones[idx]] = [draftZones[idx], draftZones[idx + 1]];
+      renderZoneBuilderRows();
     });
 
     row.querySelector('.btn-remove-zone').addEventListener('click', () => {
@@ -151,6 +173,7 @@ function populateEventConfigForm() {
   document.getElementById('cfg-title').value = cfg.title || '';
   document.getElementById('cfg-subtitle').value = cfg.subtitle || '';
   document.getElementById('cfg-map-heading').value = cfg.mapHeading || '';
+  document.getElementById('cfg-venue-layout').value = cfg.venueLayout || 'theater';
   document.getElementById('cfg-stage-label').value = cfg.stageLabel || '';
   document.getElementById('cfg-stage-position').value = cfg.stagePosition || 'top';
   document.getElementById('cfg-logo-url').value = cfg.logoUrl || '';
@@ -180,8 +203,8 @@ async function handleResetMap() {
     state.editingIntegrantId = null;
     updateOperatorSeatsDisplay();
     showToast("Sala reiniciada con éxito.", 'success');
-  } catch {
-    showToast("Error al reiniciar. Verifica tus permisos.", 'error');
+  } catch (err) {
+    showToast(`Error al reiniciar: ${err.message}`, 'error');
   }
 }
 
@@ -195,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   window.addEventListener('hashchange', handleRouteChange);
 
-  // Interruptor rápido Tema Blanco / Tema Oscuro en la barra superior
+  // Interruptor rápido Tema Blanco / Tema Oscuro
   document.getElementById('btn-toggle-theme-mode')?.addEventListener('click', () => {
     const currentMode = state.eventConfig.theme?.mode || 'light';
     const nextPresetKey = currentMode === 'light' ? 'midnight-pro' : 'corporate-light';
@@ -213,12 +236,26 @@ document.addEventListener('DOMContentLoaded', () => {
     renderIntegrantsList(startEditingIntegrant);
   });
 
+  // Plantillas de Recinto (Teatro, Estadio Circular, Sala Corporativa)
+  document.querySelectorAll('.venue-tpl-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tplKey = btn.dataset.venueTpl;
+      const tpl = VENUE_TEMPLATES[tplKey];
+      if (!tpl) return;
+      document.getElementById('cfg-venue-layout').value = tpl.venueLayout;
+      document.getElementById('cfg-stage-label').value = tpl.stageLabel;
+      document.getElementById('cfg-stage-position').value = tpl.stagePosition;
+      draftZones = JSON.parse(JSON.stringify(tpl.zones));
+      renderZoneBuilderRows();
+      showToast(`Plantilla "${tplKey.toUpperCase()}" cargada. Haz clic en Guardar para aplicar.`, 'info');
+    });
+  });
+
   document.getElementById('btn-exit-preview').addEventListener('click', () => {
     window.location.hash = '#/taquilla';
   });
 
   document.getElementById('btn-cancel-edit').addEventListener('click', cancelEditingIntegrant);
-
   document.getElementById('btn-system-backup').addEventListener('click', downloadJSONBackup);
   document.getElementById('btn-system-restore').addEventListener('click', triggerJSONRestore);
   document.getElementById('btn-system-reset').addEventListener('click', handleResetMap);
@@ -229,6 +266,8 @@ document.addEventListener('DOMContentLoaded', () => {
       id: `zone-${Date.now()}`,
       name: `SECTOR ${draftZones.length + 1}`,
       tag: '',
+      level: 'Nivel 1 · Principal',
+      sector: 'field',
       price: 25,
       start: maxSeat + 1,
       end: maxSeat + 60,
@@ -292,6 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cleanZones = draftZones.map(z => ({
       ...z,
       name: (z.name || 'ZONA').trim().toUpperCase(),
+      level: (z.level || 'Nivel 1 · Principal').trim(),
       tag: (z.tag || '').trim().toUpperCase()
     }));
 
@@ -299,6 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: document.getElementById('cfg-title').value.trim(),
       subtitle: document.getElementById('cfg-subtitle').value.trim().toUpperCase(),
       mapHeading: document.getElementById('cfg-map-heading').value.trim().toUpperCase(),
+      venueLayout: document.getElementById('cfg-venue-layout').value,
       stageLabel: document.getElementById('cfg-stage-label').value.trim().toUpperCase(),
       stagePosition: document.getElementById('cfg-stage-position').value,
       logoUrl: document.getElementById('cfg-logo-url').value.trim(),
@@ -321,10 +362,11 @@ document.addEventListener('DOMContentLoaded', () => {
       btnSave.innerText = "Guardando...";
       btnSave.disabled = true;
       await saveEventConfig(payload);
-      showToast("Estructura y diseño guardados.", 'success');
+      showToast("Estructura y diseño guardados correctamente.", 'success');
       window.location.hash = '#/taquilla';
-    } catch {
-      showToast("Error de permisos al guardar.", 'error');
+    } catch (err) {
+      console.error('Error al guardar configuración:', err);
+      showToast(`No se pudo guardar: ${err.message || 'Verifica las reglas de Firestore'}`, 'error');
     } finally {
       btnSave.innerText = "Guardar Estructura y Diseño";
       btnSave.disabled = false;
@@ -372,8 +414,8 @@ document.addEventListener('DOMContentLoaded', () => {
         'success'
       );
       cancelEditingIntegrant();
-    } catch {
-      showToast("Error al guardar en la base de datos.", 'error');
+    } catch (err) {
+      showToast(`Error al guardar: ${err.message}`, 'error');
     }
   });
 

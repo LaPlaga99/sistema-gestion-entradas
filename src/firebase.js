@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
-import { getFirestore, doc, getDoc, onSnapshot, setDoc, collection, addDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { getFirestore, doc, getDoc, onSnapshot, setDoc, collection, writeBatch } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuPc_eomrdE5FCWFQJikaSgWKI2FFceoY",
@@ -17,15 +17,54 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const appId = 'event-tickets-admin-v1';
 
+export const VENUE_TEMPLATES = {
+  theater: {
+    venueLayout: 'theater',
+    stageLabel: 'ESCENARIO PRINCIPAL',
+    stagePosition: 'top',
+    zones: [
+      { id: 'z-vip-a', name: 'VIP A', tag: 'COLABORACIONES', level: 'Nivel 1 · Platea', sector: 'west', price: 30, start: 169, end: 300, cols: 11, span: 3, badgeColor: '#0284c7' },
+      { id: 'z-plat',  name: 'PLATINUM', tag: 'ZONA CENTRAL', level: 'Nivel 1 · Platea', sector: 'field', price: 40, start: 1, end: 168, cols: 14, span: 6, badgeColor: '#1e3a8a' },
+      { id: 'z-vip-b', name: 'VIP B', tag: 'COLABORACIONES', level: 'Nivel 1 · Platea', sector: 'east', price: 30, start: 301, end: 432, cols: 11, span: 3, badgeColor: '#0284c7' },
+      { id: 'z-gen-a', name: 'GENERAL A', tag: '', level: 'Nivel 2 · Mezzanine', sector: 'west', price: 20, start: 433, end: 542, cols: 11, span: 3, badgeColor: '#475569' },
+      { id: 'z-gen-b', name: 'GENERAL B', tag: '', level: 'Nivel 2 · Mezzanine', sector: 'south', price: 25, start: 543, end: 682, cols: 14, span: 6, badgeColor: '#334155' },
+      { id: 'z-gen-c', name: 'GENERAL C', tag: '', level: 'Nivel 2 · Mezzanine', sector: 'east', price: 20, start: 683, end: 792, cols: 11, span: 3, badgeColor: '#475569' }
+    ]
+  },
+  stadium: {
+    venueLayout: 'stadium',
+    stageLabel: 'ESCENARIO / CAMPO CENTRAL',
+    stagePosition: 'center',
+    zones: [
+      { id: 'st-norte',  name: 'TRIBUNA NORTE', tag: 'POPULAR', level: 'Anillo Exterior', sector: 'north', price: 35, start: 1, end: 120, cols: 20, span: 12, badgeColor: '#0284c7' },
+      { id: 'st-occ',    name: 'OCCIDENTE VIP', tag: 'NUMERADA', level: 'Anillo Exterior', sector: 'west', price: 90, start: 121, end: 200, cols: 8, span: 3, badgeColor: '#1e3a8a' },
+      { id: 'st-cancha1',name: 'CANCHA PLATINUM', tag: 'ZONA CAMPO A', level: 'Cancha Interior', sector: 'field', price: 150, start: 201, end: 280, cols: 10, span: 6, badgeColor: '#0f766e' },
+      { id: 'st-cancha2',name: 'CANCHA VIP', tag: 'ZONA CAMPO B', level: 'Cancha Interior', sector: 'field', price: 110, start: 281, end: 360, cols: 10, span: 6, badgeColor: '#0369a1' },
+      { id: 'st-ori',    name: 'ORIENTE PREFERENCIAL', tag: 'NUMERADA', level: 'Anillo Exterior', sector: 'east', price: 75, start: 361, end: 440, cols: 8, span: 3, badgeColor: '#1e3a8a' },
+      { id: 'st-sur',    name: 'TRIBUNA SUR', tag: 'FAMILIAR', level: 'Anillo Exterior', sector: 'south', price: 35, start: 441, end: 560, cols: 20, span: 12, badgeColor: '#0284c7' }
+    ]
+  },
+  auditorium: {
+    venueLayout: 'grid',
+    stageLabel: 'PODIO Y PANTALLA CENTRAL',
+    stagePosition: 'top',
+    zones: [
+      { id: 'au-dir', name: 'DIRECTIVOS Y PONENTES', tag: 'FILAS 1-3', level: 'Sala Principal', sector: 'north', price: 0, start: 1, end: 36, cols: 12, span: 12, badgeColor: '#1e3a8a' },
+      { id: 'au-inv', name: 'INVITADOS CORPORATIVOS', tag: 'FILAS 4-10', level: 'Sala Principal', sector: 'field', price: 50, start: 37, end: 156, cols: 15, span: 12, badgeColor: '#334155' }
+    ]
+  }
+};
+
 export const DEFAULT_EVENT_CONFIG = {
   title: 'Sinfónica de Chiclayo',
   subtitle: 'SISTEMA DE GESTIÓN Y RESERVA DE BUTACAS',
   mapHeading: 'DISTRIBUCIÓN DE BUTACAS',
+  venueLayout: 'theater', // 'theater' | 'stadium' | 'grid'
   stageLabel: 'ESCENARIO PRINCIPAL',
   stagePosition: 'top',
   logoUrl: '',
   theme: {
-    mode: 'light', // 'light' | 'dark'
+    mode: 'light',
     preset: 'corporate-light',
     accentColor: '#1e3a8a',
     accentText: '#ffffff',
@@ -35,14 +74,7 @@ export const DEFAULT_EVENT_CONFIG = {
     seatShape: 'rounded',
     stageStyle: 'modern'
   },
-  zones: [
-    { id: 'z-vip-a', name: 'VIP A', tag: 'COLABORACIONES', price: 30, start: 169, end: 300, cols: 11, span: 3, badgeColor: '#0284c7' },
-    { id: 'z-plat',  name: 'PLATINUM', tag: 'ZONA CENTRAL', price: 40, start: 1, end: 168, cols: 14, span: 6, badgeColor: '#1e3a8a' },
-    { id: 'z-vip-b', name: 'VIP B', tag: 'COLABORACIONES', price: 30, start: 301, end: 432, cols: 11, span: 3, badgeColor: '#0284c7' },
-    { id: 'z-gen-a', name: 'GENERAL A', tag: '', price: 20, start: 433, end: 542, cols: 11, span: 3, badgeColor: '#475569' },
-    { id: 'z-gen-b', name: 'GENERAL B', tag: '', price: 25, start: 543, end: 682, cols: 14, span: 6, badgeColor: '#334155' },
-    { id: 'z-gen-c', name: 'GENERAL C', tag: '', price: 20, start: 683, end: 792, cols: 11, span: 3, badgeColor: '#475569' }
-  ]
+  zones: JSON.parse(JSON.stringify(VENUE_TEMPLATES.theater.zones))
 };
 
 function normalizeZones(rawZones) {
@@ -51,6 +83,8 @@ function normalizeZones(rawZones) {
       id: z.id || `zone-${idx + 1}`,
       name: z.name || `ZONA ${idx + 1}`,
       tag: z.tag || '',
+      level: z.level || 'Nivel 1 · Principal',
+      sector: z.sector || 'field',
       price: Number(z.price || 0),
       start: Number(z.start || 1),
       end: Number(z.end || 1),
@@ -63,10 +97,13 @@ function normalizeZones(rawZones) {
     const order = ['grid-vip-a', 'grid-platinum', 'grid-vip-b', 'grid-gen-a', 'grid-gen-b', 'grid-gen-c'];
     const spans = { 'grid-platinum': 6, 'grid-gen-b': 6 };
     const cols = { 'grid-platinum': 14, 'grid-gen-b': 14 };
+    const levels = { 'grid-vip-a': 'Nivel 1 · Platea', 'grid-platinum': 'Nivel 1 · Platea', 'grid-vip-b': 'Nivel 1 · Platea' };
     const mapped = order.filter(k => rawZones[k]).map(k => ({
       id: k,
       name: rawZones[k].name,
       tag: rawZones[k].tag || '',
+      level: levels[k] || 'Nivel 2 · General',
+      sector: 'field',
       price: Number(rawZones[k].price || 0),
       start: Number(rawZones[k].start || 1),
       end: Number(rawZones[k].end || 1),
@@ -80,8 +117,7 @@ function normalizeZones(rawZones) {
 }
 
 function normalizeTheme(rawTheme = {}) {
-  // Si en Firestore quedó guardado el fondo negro antiguo sin texto claro, aseguramos contraste legítimo
-  const isDarkBg = rawTheme.bgPage === '#020617' || rawTheme.bgPage === '#090d16' || rawTheme.bgPage === '#061311' || rawTheme.bgPage === '#12070b' || rawTheme.mode === 'dark';
+  const isDarkBg = rawTheme.mode === 'dark' || ['#020617', '#090d16', '#061311', '#12070b'].includes(rawTheme.bgPage);
   if (isDarkBg) {
     return {
       ...DEFAULT_EVENT_CONFIG.theme,
@@ -129,7 +165,8 @@ export const logoutUser = () => signOut(auth);
 
 export async function saveEventConfig(payload) {
   const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'event_config');
-  await setDoc(configDocRef, payload, { merge: true });
+  // Reemplazo limpio sin merge profundo para permitir eliminar zonas sin que queden huérfanas
+  await setDoc(configDocRef, payload);
 }
 
 export async function saveIntegrantAssignment({ name, dni, seatStatus, seatsArray }) {
@@ -208,7 +245,7 @@ export async function restoreDatabaseBackup(backupData) {
     batch.set(newRef, cleanData);
   });
   batch.set(seatsDocRef, { seats: backupData.seats });
-  if (backupData.eventConfig) batch.set(configDocRef, backupData.eventConfig, { merge: true });
+  if (backupData.eventConfig) batch.set(configDocRef, backupData.eventConfig);
   await batch.commit();
 }
 

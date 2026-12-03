@@ -13,6 +13,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="h-full flex flex-col antialiased pb-20 sm:pb-8">
+  <script>
+    try {
+      const saved = JSON.parse(localStorage.getItem('cached_event_theme') || 'null');
+      if (saved) {
+        document.documentElement.style.setProperty('--brand-bg-page', saved.bgPage || '#f1f5f9');
+        document.documentElement.style.setProperty('--brand-bg-surface', saved.bgSurface || '#ffffff');
+        document.documentElement.style.setProperty('--brand-text-primary', saved.textPrimary || '#0f172a');
+        document.documentElement.style.setProperty('--brand-accent', saved.accentColor || '#1e3a8a');
+      }
+    } catch (e) {}
+  </script>
 
   <!-- ENCABEZADO CORPORATIVO -->
   <header id="app-header" class="corp-surface border-b border-slate-200/80 sticky top-0 z-30 shadow-xs backdrop-blur-md">
@@ -23,7 +34,7 @@
           <img id="header-custom-logo" src="" alt="Logo Evento" class="w-full h-full object-contain hidden">
         </div>
         <div>
-          <h1 id="header-event-title" class="text-base sm:text-lg font-extrabold tracking-tight leading-none">Auditorio Corporativo & Eventos</h1>
+          <h1 id="header-event-title" class="text-base sm:text-lg font-extrabold tracking-tight leading-none">Sinfónica de Chiclayo</h1>
           <p class="text-[11px] opacity-70 mt-1 flex items-center gap-1.5 font-medium">
             <span id="sync-status-indicator" class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span id="sync-status-text">Conectando...</span>
@@ -193,41 +204,39 @@
 
         <div class="flex items-center gap-3 flex-wrap text-xs pt-2 border-t border-slate-200/70" id="legend-container">
           <span class="opacity-65 font-bold uppercase tracking-wider text-[11px]">Leyenda:</span>
-          <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200"><span class="w-3 h-3 rounded-xs bg-white border border-slate-400"></span><span class="font-medium">Disponible</span></div>
+          <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200"><span class="w-3 h-3 rounded-xs bg-white border border-slate-400"></span><span class="font-medium text-slate-700">Disponible</span></div>
           <div class="flex items-center gap-1.5 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200 staff-only-legend hidden"><span class="w-3 h-3 rounded-xs bg-indigo-600"></span><span class="text-indigo-800 font-semibold">Selección Actual</span></div>
           <div class="flex items-center gap-1.5 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200 staff-only-legend hidden"><span class="w-3 h-3 rounded-xs bg-sky-600"></span><span class="text-sky-800 font-semibold">Asignado</span></div>
           <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-300"><span class="w-3 h-3 rounded-xs bg-slate-300 border border-slate-400"></span><span class="text-slate-600 font-medium">Ocupado / Reservado</span></div>
         </div>
       </section>
 
-      <!-- CONTENEDOR DEL PLANO DINÁMICO -->
+      <!-- CONTENEDOR DEL PLANO INTERACTIVO -->
       <div id="full-map-container" class="corp-surface p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-6 shadow-sm">
         <div class="text-center space-y-1 py-1">
-          <h2 id="map-heading-text" class="text-xl sm:text-2xl font-extrabold uppercase tracking-tight">PLANO DE UBICACIONES</h2>
+          <h2 id="map-heading-text" class="text-xl sm:text-2xl font-extrabold uppercase tracking-tight">DISTRIBUCIÓN DE BUTACAS</h2>
           <p id="map-subtitle-text" class="text-xs opacity-65 font-semibold tracking-wider uppercase">SISTEMA DE GESTIÓN Y RESERVA DE BUTACAS</p>
         </div>
 
-        <!-- LAYOUT FLEXIBLE SEGÚN POSICIÓN DEL ESCENARIO (top | bottom | left | right | center) -->
         <div id="stage-and-zones-wrapper" class="flex flex-col gap-6">
           <div id="stage-banner" class="stage-style-modern w-full max-w-3xl mx-auto py-3.5 px-6 rounded-xl text-center">
             <h2 id="stage-label-text" class="text-base sm:text-lg font-extrabold tracking-widest uppercase">ESCENARIO PRINCIPAL</h2>
           </div>
 
-          <!-- GRILLA DINÁMICA DE 12 COLUMNAS DONDE SE RENDERIZAN TODAS LAS ZONAS DEL CLIENTE -->
-          <div id="dynamic-zones-board" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start w-full"></div>
+          <div id="dynamic-zones-board" class="w-full"></div>
         </div>
       </div>
     </section>
 
-    <!-- VISTA 3: CONSTRUCTOR DE RECINTO Y DISEÑO CORPORATIVO (#/configuracion) -->
-    <section id="view-config" class="spa-view hidden max-w-5xl mx-auto">
+    <!-- VISTA 3: CONSTRUCTOR INTERACTIVO DE RECINTO (#/configuracion) -->
+    <section id="view-config" class="spa-view hidden max-w-6xl mx-auto">
       <div class="corp-surface border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
         <div class="border-b border-slate-200 pb-4 flex flex-wrap justify-between items-center gap-3">
           <div>
             <h2 class="text-lg font-extrabold flex items-center gap-2">
-              <i data-lucide="layout-template" class="w-5 h-5 text-blue-700"></i> Constructor de Recinto y Marca
+              <i data-lucide="layout-template" class="w-5 h-5 text-blue-700"></i> Constructor Interactivo de Recinto y Marca
             </h2>
-            <p class="text-xs opacity-70 mt-1">Configura la identidad visual, ubicación del escenario y crea las zonas que requiera tu recinto.</p>
+            <p class="text-xs opacity-70 mt-1">Diseña estadios circulares con zonas de cancha, teatros por niveles o salas corporativas.</p>
           </div>
           <a href="#/taquilla" class="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver al Plano
@@ -235,84 +244,102 @@
         </div>
 
         <form id="event-config-form" class="space-y-6">
-          <!-- DATOS DEL EVENTO Y ESCENARIO -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de la Organización / Evento</label>
-              <input type="text" id="cfg-title" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+          <!-- PLANTILLAS DE ARQUITECTURA EN 1 CLIC -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="compass" class="w-4 h-4 text-blue-700"></i> Arquitectura del Recinto (Plantillas Rápidas)
+              </div>
+              <span class="text-[11px] text-slate-500">Carga una estructura base y luego personaliza cada zona</span>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Subtítulo / Descripción</label>
-              <input type="text" id="cfg-subtitle" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Título del Plano</label>
-              <input type="text" id="cfg-map-heading" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Escenario / Tarima</label>
-              <input type="text" id="cfg-stage-label" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Ubicación del Escenario</label>
-              <select id="cfg-stage-position" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
-                <option value="top">Arriba (Teatro / Auditorio Clásico)</option>
-                <option value="bottom">Abajo (Vista Invertida)</option>
-                <option value="left">Izquierda (Sala Lateral)</option>
-                <option value="right">Derecha (Sala Lateral)</option>
-                <option value="center">Centro / 360° (Coliseo / Arena)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">URL del Logotipo (Opcional)</label>
-              <input type="url" id="cfg-logo-url" placeholder="https://.../logo.png" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button type="button" data-venue-tpl="theater" class="venue-tpl-btn p-3 rounded-xl border border-slate-300 bg-white text-left hover:border-blue-600 transition shadow-2xs">
+                <div class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="layers" class="w-4 h-4 text-blue-700"></i> Teatro / Auditorio por Niveles
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Platea, Mezzanine y Palcos organizados por pisos y cuadrantes.</p>
+              </button>
+
+              <button type="button" data-venue-tpl="stadium" class="venue-tpl-btn p-3 rounded-xl border border-slate-300 bg-white text-left hover:border-emerald-600 transition shadow-2xs">
+                <div class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="circle-dot" class="w-4 h-4 text-emerald-700"></i> Estadio Circular / Coliseo + Cancha
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Anillo de tribunas (Norte, Sur, Oriente, Occidente) + zonas internas en campo.</p>
+              </button>
+
+              <button type="button" data-venue-tpl="auditorium" class="venue-tpl-btn p-3 rounded-xl border border-slate-300 bg-white text-left hover:border-indigo-600 transition shadow-2xs">
+                <div class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="presentation" class="w-4 h-4 text-indigo-700"></i> Sala Corporativa / Congreso
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Bloques frontales ejecutivos frente a podio y pantalla central.</p>
+              </button>
             </div>
           </div>
 
-          <!-- PERSONALIZACIÓN DE COLORES Y ESTILO -->
-          <div class="space-y-4 pt-4 border-t border-slate-200">
-            <div class="flex items-center justify-between">
-              <div class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 text-slate-800">
-                <i data-lucide="palette" class="w-4 h-4 text-blue-700"></i> Paleta Corporativa y Estilo Visual
+          <!-- DATOS DEL EVENTO Y ESCENARIO -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Nombre de la Organización / Evento</label>
+              <input type="text" id="cfg-title" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Subtítulo / Descripción</label>
+              <input type="text" id="cfg-subtitle" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Título del Plano</label>
+              <input type="text" id="cfg-map-heading" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Modo de Distribución Visual</label>
+              <select id="cfg-venue-layout" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-semibold">
+                <option value="theater">Teatro por Niveles y Cuadrantes</option>
+                <option value="stadium">Estadio Circular / Arena + Cancha</option>
+                <option value="grid">Cuadrícula Libre</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Nombre y Posición del Escenario</label>
+              <div class="flex gap-2">
+                <input type="text" id="cfg-stage-label" required class="w-3/5 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
+                <select id="cfg-stage-position" class="w-2/5 bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-900 font-semibold">
+                  <option value="top">Arriba</option>
+                  <option value="bottom">Abajo</option>
+                  <option value="left">Izquierda</option>
+                  <option value="right">Derecha</option>
+                  <option value="center">Centro 360°</option>
+                </select>
               </div>
-              <span class="text-[11px] opacity-60">Cambios visibles al instante</span>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">URL del Logotipo (Opcional)</label>
+              <input type="url" id="cfg-logo-url" placeholder="https://.../logo.png" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900">
+            </div>
+          </div>
+
+          <!-- PERSONALIZACIÓN DE COLORES -->
+          <div class="space-y-3 pt-4 border-t border-slate-200">
+            <div class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="palette" class="w-4 h-4 text-blue-700"></i> Paleta Corporativa y Estilo
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <button type="button" data-preset="corporate-light" class="theme-preset-btn p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-left hover:border-blue-600 transition">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-[#1e3a8a]"></span>
-                  <span class="w-3 h-3 rounded-full bg-[#f1f5f9] border border-slate-400"></span>
-                  <span class="text-xs font-bold text-slate-900">Ejecutivo Azul</span>
-                </div>
-                <div class="text-[10px] text-slate-500">Claro / Corporativo</div>
+                <div class="flex items-center gap-1.5 mb-0.5"><span class="w-3 h-3 rounded-full bg-[#1e3a8a]"></span><span class="text-xs font-bold text-slate-900">Ejecutivo Azul</span></div>
+                <div class="text-[10px] text-slate-500">Claro Corporativo</div>
               </button>
-
               <button type="button" data-preset="slate-sage" class="theme-preset-btn p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-left hover:border-teal-600 transition">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-[#0f766e]"></span>
-                  <span class="w-3 h-3 rounded-full bg-[#f4f7f6] border border-slate-400"></span>
-                  <span class="text-xs font-bold text-slate-900">Salvia & Pizarra</span>
-                </div>
+                <div class="flex items-center gap-1.5 mb-0.5"><span class="w-3 h-3 rounded-full bg-[#0f766e]"></span><span class="text-xs font-bold text-slate-900">Salvia & Pizarra</span></div>
                 <div class="text-[10px] text-slate-500">Congresos / Salud</div>
               </button>
-
               <button type="button" data-preset="warm-sand" class="theme-preset-btn p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-left hover:border-stone-600 transition">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-[#44403c]"></span>
-                  <span class="w-3 h-3 rounded-full bg-[#faf8f5] border border-slate-400"></span>
-                  <span class="text-xs font-bold text-slate-900">Arena & Grafito</span>
-                </div>
+                <div class="flex items-center gap-1.5 mb-0.5"><span class="w-3 h-3 rounded-full bg-[#44403c]"></span><span class="text-xs font-bold text-slate-900">Arena & Grafito</span></div>
                 <div class="text-[10px] text-slate-500">Galería / Teatro</div>
               </button>
-
               <button type="button" data-preset="midnight-pro" class="theme-preset-btn p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-left hover:border-indigo-600 transition">
-                <div class="flex items-center gap-1.5 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-[#38bdf8]"></span>
-                  <span class="w-3 h-3 rounded-full bg-[#0f172a] border border-slate-400"></span>
-                  <span class="text-xs font-bold text-slate-900">Nocturno Tenue</span>
-                </div>
-                <div class="text-[10px] text-slate-500">Gala / Concierto</div>
+                <div class="flex items-center gap-1.5 mb-0.5"><span class="w-3 h-3 rounded-full bg-[#38bdf8]"></span><span class="text-xs font-bold text-slate-900">Nocturno Tenue</span></div>
+                <div class="text-[10px] text-slate-500">Tema Oscuro</div>
               </button>
             </div>
 
@@ -322,7 +349,7 @@
                 <input type="color" id="cfg-accent-color" value="#1e3a8a" class="h-8 w-full rounded bg-white border border-slate-300 cursor-pointer">
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Fondo de Página</label>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Fondo Página</label>
                 <input type="color" id="cfg-bg-page" value="#f1f5f9" class="h-8 w-full rounded bg-white border border-slate-300 cursor-pointer">
               </div>
               <div>
@@ -348,15 +375,15 @@
             </div>
           </div>
 
-          <!-- CONSTRUCTOR DINÁMICO DE ZONAS (AGREGAR, EDITAR, ELIMINAR) -->
+          <!-- CONSTRUCTOR INTERACTIVO DE ZONAS, NIVELES Y SECTORES -->
           <div class="space-y-3 pt-4 border-t border-slate-200">
             <div class="flex flex-wrap justify-between items-center gap-2">
               <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-slate-800">Estructura de Zonas y Sectores del Plano</div>
-                <p class="text-[11px] text-slate-500">Agrega o quita sectores, define el ancho en pantalla y cuántas butacas van por fila.</p>
+                <div class="text-xs font-bold uppercase tracking-wider">Zonas, Niveles y Sectores del Mapa</div>
+                <p class="text-[11px] opacity-70">Reordena con ↑ ↓, asigna el Nivel (para Teatro) o Ubicación (para Estadio) y define los asientos.</p>
               </div>
               <button type="button" id="btn-add-zone" class="brand-btn-primary text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-2xs">
-                <i data-lucide="plus" class="w-4 h-4"></i> Agregar Nueva Zona
+                <i data-lucide="plus" class="w-4 h-4"></i> Agregar Zona
               </button>
             </div>
 
@@ -364,7 +391,7 @@
           </div>
 
           <div class="flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-slate-200">
-            <button type="button" id="btn-restore-default-config" class="text-xs text-slate-500 hover:text-slate-800 underline font-medium">Restaurar plantilla base</button>
+            <button type="button" id="btn-restore-default-config" class="text-xs opacity-70 hover:opacity-100 underline font-medium">Restaurar plantilla base</button>
             <button type="submit" id="btn-save-config" class="px-6 py-2.5 brand-btn-primary text-xs font-bold rounded-xl shadow-sm transition">
               Guardar Estructura y Diseño
             </button>
@@ -391,41 +418,29 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between space-y-4">
             <div class="space-y-1.5">
-              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                <i data-lucide="database-backup" class="w-5 h-5"></i>
-              </div>
+              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="database-backup" class="w-5 h-5"></i></div>
               <h3 class="font-bold text-sm text-slate-900">Exportar Backup JSON</h3>
               <p class="text-xs text-slate-600 leading-relaxed">Descarga una copia completa de la estructura del recinto, tarifas y asistentes.</p>
             </div>
-            <button id="btn-system-backup" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg transition">
-              Descargar Respaldo
-            </button>
+            <button id="btn-system-backup" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg transition">Descargar Respaldo</button>
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between space-y-4">
             <div class="space-y-1.5">
-              <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
-                <i data-lucide="upload" class="w-5 h-5"></i>
-              </div>
+              <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center"><i data-lucide="upload" class="w-5 h-5"></i></div>
               <h3 class="font-bold text-sm text-slate-900">Restaurar desde JSON</h3>
               <p class="text-xs text-slate-600 leading-relaxed">Recupera un evento completo cargando un archivo de respaldo guardado.</p>
             </div>
-            <button id="btn-system-restore" class="w-full py-2.5 brand-btn-primary font-bold text-xs rounded-lg transition">
-              Seleccionar Archivo
-            </button>
+            <button id="btn-system-restore" class="w-full py-2.5 brand-btn-primary font-bold text-xs rounded-lg transition">Seleccionar Archivo</button>
           </div>
 
           <div class="bg-slate-50 border border-rose-200 rounded-xl p-4 flex flex-col justify-between space-y-4">
             <div class="space-y-1.5">
-              <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
-                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-              </div>
+              <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center"><i data-lucide="rotate-ccw" class="w-5 h-5"></i></div>
               <h3 class="font-bold text-sm text-rose-900">Reiniciar Ocupación</h3>
               <p class="text-xs text-slate-600 leading-relaxed">Libera todas las butacas y limpia la lista de asistentes para una nueva fecha.</p>
             </div>
-            <button id="btn-system-reset" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg transition">
-              Reiniciar Sala
-            </button>
+            <button id="btn-system-reset" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg transition">Reiniciar Sala</button>
           </div>
         </div>
       </div>
@@ -433,18 +448,13 @@
 
   </main>
 
-  <!-- BARRA MÓVIL -->
   <nav id="mobile-role-nav" class="md:hidden fixed bottom-0 inset-x-0 corp-surface border-t border-slate-200 z-40 hidden justify-around items-center py-2 px-2 shadow-lg"></nav>
-
-  <!-- TOASTS Y MODAL -->
   <div id="toast-container" class="fixed bottom-16 md:bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 hidden">
     <div class="corp-surface border border-slate-200 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
       <div class="flex items-start gap-3">
-        <div class="bg-rose-100 p-2.5 rounded-xl text-rose-600 shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-        </div>
+        <div class="bg-rose-100 p-2.5 rounded-xl text-rose-600 shrink-0"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
         <div>
           <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">Confirmar Acción</h3>
           <p id="confirm-modal-message" class="text-xs text-slate-600 mt-1 leading-relaxed">¿Estás seguro de continuar?</p>
@@ -459,15 +469,4 @@
 
   <script type="module" src="/src/main.js"></script>
 </body>
-<script>
-  try {
-    const saved = JSON.parse(localStorage.getItem('cached_event_theme') || 'null');
-    if (saved) {
-      document.documentElement.style.setProperty('--brand-bg-page', saved.bgPage || '#f1f5f9');
-      document.documentElement.style.setProperty('--brand-bg-surface', saved.bgSurface || '#ffffff');
-      document.documentElement.style.setProperty('--brand-text-primary', saved.textPrimary || '#0f172a');
-      document.documentElement.style.setProperty('--brand-accent', saved.accentColor || '#1e3a8a');
-    }
-  } catch (e) {}
-</script>
 </html>
