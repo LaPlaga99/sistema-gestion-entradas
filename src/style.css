@@ -40,7 +40,7 @@ body {
 .stage-style-modern {
   background-color: var(--brand-accent);
   color: var(--brand-accent-text);
-  box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 6px 18px -3px rgba(15, 23, 42, 0.22);
 }
 .stage-style-curtain {
   background-color: var(--brand-bg-surface);
@@ -53,27 +53,27 @@ body {
   border: 1px dashed rgba(148, 163, 184, 0.6);
 }
 
-/* Filas curvas para Congresos y Anfiteatros */
+/* Filas curvas cóncavas hacia el escenario */
 .curved-rows-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 6px 4px;
+  gap: 6px;
+  padding: 12px 6px 8px;
+  overflow: visible;
 }
 
 .curved-seat-row {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 4px;
-  transform: translateY(var(--row-arc-y, 0px)) rotate(var(--row-arc-rot, 0deg));
-  transition: transform 0.2s ease;
+  gap: 3px;
+  overflow: visible;
 }
 
 .curved-seat-row .seat-btn {
-  width: 28px;
-  height: 26px;
+  width: 24px;
+  height: 22px;
   flex-shrink: 0;
 }
 
@@ -86,9 +86,9 @@ body {
 
 .seat-btn {
   border-radius: var(--seat-radius);
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 700;
-  height: 24px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,8 +98,8 @@ body {
   line-height: 1;
 }
 .seat-btn:hover {
-  transform: scale(1.16);
-  z-index: 15;
+  transform: scale(1.2) !important;
+  z-index: 25;
 }
 
 /* Estados de butaca en Tema Claro */
@@ -153,35 +153,47 @@ body {
   color: #0f172a !important;
   border: 2px solid #b45309 !important;
   box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
-  transform: scale(1.12);
-  z-index: 10;
+  transform: scale(1.14) !important;
+  z-index: 20;
 }
 
-/* Estadio Ovalado 360 */
+/* Estadio Realista Ovalado 360 */
 .stadium-oval-shell {
-  border-radius: 56px;
+  border-radius: 72px;
   position: relative;
 }
 @media (min-width: 1024px) {
   .stadium-oval-shell {
-    border-radius: 140px;
+    border-radius: 240px / 170px;
   }
 }
 
 .stadium-pitch-oval {
-  border-radius: 40px;
+  border-radius: 48px;
 }
 @media (min-width: 1024px) {
   .stadium-pitch-oval {
-    border-radius: 9999px;
+    border-radius: 160px / 120px;
   }
 }
 
-/* Tarjetas arrastrables en modo edición de mapa */
+/* Niveles superpuestos en Teatro (efecto balcón / mezzanine elevado) */
+.theater-level-tier {
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.theater-level-overhang {
+  margin-top: -14px;
+  box-shadow: 0 -10px 24px -8px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+[data-theme-mode="dark"] .theater-level-overhang {
+  box-shadow: 0 -12px 26px -6px rgba(0, 0, 0, 0.55);
+}
+
+/* Elementos arrastrables en modo edición libre */
 .zone-draggable {
   touch-action: none;
   cursor: grab;
-  transition: box-shadow 0.15s ease, outline 0.15s ease;
 }
 .zone-draggable:active {
   cursor: grabbing;
@@ -193,11 +205,11 @@ body {
 
 @media (max-width: 640px) {
   .seat-btn {
-    font-size: 7.5px;
-    height: 20px;
+    font-size: 7px;
+    height: 19px;
   }
   .curved-seat-row .seat-btn {
-    width: 21px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
   }
 }

@@ -66,6 +66,54 @@ function cancelEditingIntegrant() {
   renderAllGrids();
 }
 
+function splitFieldIntoSubzones(count) {
+  const nonFieldZones = draftZones.filter(z => !['field', 'field_top', 'field_bottom'].includes(z.sector));
+  const existingFieldZones = draftZones.filter(z => ['field', 'field_top', 'field_bottom'].includes(z.sector));
+
+  let startSeat = 541;
+  let totalFieldSeats = 320;
+  let basePrice = 150;
+
+  if (existingFieldZones.length > 0) {
+    startSeat = Math.min(...existingFieldZones.map(z => Number(z.start)));
+    const endSeat = Math.max(...existingFieldZones.map(z => Number(z.end)));
+    totalFieldSeats = Math.max(count * 30, endSeat - startSeat + 1);
+    basePrice = Number(existingFieldZones[0].price || 150);
+  } else if (nonFieldZones.length > 0) {
+    startSeat = Math.max(...nonFieldZones.map(z => Number(z.end))) + 1;
+  }
+
+  const seatsPerZone = Math.ceil(totalFieldSeats / count);
+  const colors = ['#0f766e', '#0284c7', '#1e3a8a', '#4338ca', '#047857', '#0369a1', '#3730a3', '#065f46'];
+  const newFieldZones = [];
+
+  for (let i = 0; i < count; i++) {
+    const zStart = startSeat + i * seatsPerZone;
+    const zEnd = zStart + seatsPerZone - 1;
+    newFieldZones.push({
+      id: `field-sub-${i + 1}-${Date.now()}`,
+      name: `CANCHA ZONA ${String.fromCharCode(65 + i)}`,
+      tag: `SUBZONA ${i + 1} DE ${count}`,
+      level: 'Cancha Interior',
+      levelStyle: 'platea',
+      sector: 'field',
+      curve: 6,
+      offsetX: 0,
+      offsetY: 0,
+      price: Math.max(20, basePrice - Math.floor(i / 2) * 15),
+      start: zStart,
+      end: zEnd,
+      cols: 10,
+      span: 6,
+      badgeColor: colors[i % colors.length]
+    });
+  }
+
+  draftZones = [...nonFieldZones, ...newFieldZones];
+  renderZoneBuilderRows();
+  showToast(`Cancha dividida en ${count} subzonas (${seatsPerZone} asientos c/u).`, 'info');
+}
+
 function renderZoneBuilderRows() {
   const zonesContainer = document.getElementById('cfg-zones-container');
   if (!zonesContainer) return;
@@ -99,9 +147,7 @@ function renderZoneBuilderRows() {
             <option value="south" ${z.sector === 'south' ? 'selected' : ''}>Sur</option>
             <option value="west" ${z.sector === 'west' ? 'selected' : ''}>Occid.</option>
             <option value="east" ${z.sector === 'east' ? 'selected' : ''}>Oriente</option>
-            <option value="field_top" ${z.sector === 'field_top' ? 'selected' : ''}>Cancha Sup.</option>
-            <option value="field_bottom" ${z.sector === 'field_bottom' ? 'selected' : ''}>Cancha Inf.</option>
-            <option value="field" ${(z.sector || 'field') === 'field' ? 'selected' : ''}>Centro</option>
+            <option value="field" ${(z.sector || 'field') === 'field' ? 'selected' : ''}>Cancha/Centro</option>
           </select>
           <select data-field="span" class="w-1/2 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900" title="Ancho en Teatro">
             <option value="3" ${Number(z.span) === 3 ? 'selected' : ''}>25%</option>
@@ -115,9 +161,9 @@ function renderZoneBuilderRows() {
         <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Curvatura</label>
         <select data-field="curve" class="w-full bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900">
           <option value="0" ${Number(z.curve || 0) === 0 ? 'selected' : ''}>Recta</option>
-          <option value="8" ${Number(z.curve) === 8 ? 'selected' : ''}>Suave</option>
-          <option value="16" ${Number(z.curve) === 16 ? 'selected' : ''}>Media</option>
-          <option value="24" ${Number(z.curve) === 24 ? 'selected' : ''}>Abanico</option>
+          <option value="10" ${Number(z.curve) === 10 ? 'selected' : ''}>Suave</option>
+          <option value="18" ${Number(z.curve) === 18 ? 'selected' : ''}>Media</option>
+          <option value="26" ${Number(z.curve) === 26 ? 'selected' : ''}>Abanico</option>
         </select>
       </div>
       <div class="col-span-3 sm:col-span-1">
@@ -137,7 +183,7 @@ function renderZoneBuilderRows() {
       </div>
       <div class="col-span-4 sm:col-span-1">
         <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Cols/Fila</label>
-        <input type="number" min="2" max="35" data-field="cols" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900" value="${z.cols || 12}">
+        <input type="number" min="2" max="40" data-field="cols" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900" value="${z.cols || 12}">
       </div>
       <div class="col-span-12 sm:col-span-1 flex justify-end gap-1">
         <button type="button" class="btn-move-up bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 p-1.5 rounded-lg" title="Subir"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
@@ -193,7 +239,9 @@ function populateEventConfigForm() {
   document.getElementById('cfg-map-heading').value = cfg.mapHeading || '';
   document.getElementById('cfg-venue-layout').value = cfg.venueLayout || 'theater';
   document.getElementById('cfg-stage-label').value = cfg.stageLabel || '';
+  document.getElementById('cfg-stage-shape').value = cfg.stageShape || 'arch';
   document.getElementById('cfg-stage-position').value = cfg.stagePosition || 'top';
+  document.getElementById('cfg-stadium-stage-mode').value = cfg.stadiumStageMode || 'center-360';
   document.getElementById('cfg-logo-url').value = cfg.logoUrl || '';
 
   document.getElementById('cfg-accent-color').value = t.accentColor || '#1e3a8a';
@@ -254,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderIntegrantsList(startEditingIntegrant);
   });
 
-  // Controles de Arrastre Libre (Drag & Drop) de Zonas en el Mapa
+  // Controles de Arrastre Libre (Drag & Drop) de Zonas y Escenario
   const btnToggleDrag = document.getElementById('btn-toggle-drag-zones');
   const btnSaveDrag = document.getElementById('btn-save-drag-positions');
   const btnResetDrag = document.getElementById('btn-reset-drag-positions');
@@ -262,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const syncDragButtonsUI = () => {
     const active = state.isZoneDragMode;
-    document.getElementById('drag-zones-label').innerText = active ? 'Salir de Diseño' : 'Acomodar Zonas';
+    document.getElementById('drag-zones-label').innerText = active ? 'Salir de Diseño' : 'Acomodar Zonas y Escenario';
     btnSaveDrag?.classList.toggle('hidden', !active);
     btnSaveDrag?.classList.toggle('flex', active);
     btnResetDrag?.classList.toggle('hidden', !active);
@@ -281,6 +329,9 @@ document.addEventListener('DOMContentLoaded', () => {
       z.offsetX = 0;
       z.offsetY = 0;
     });
+    state.eventConfig.stageOffsetX = 0;
+    state.eventConfig.stageOffsetY = 0;
+    applyStagePosition(state.eventConfig.stagePosition || 'top');
     renderAllGrids();
     showToast('Posiciones centradas. Presiona "Guardar Posición" para confirmar.', 'info');
   });
@@ -293,10 +344,18 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       state.isZoneDragMode = false;
       syncDragButtonsUI();
-      showToast('Distribución personalizada de zonas guardada.', 'success');
+      showToast('Distribución de zonas y escenario guardada.', 'success');
     } catch (err) {
       showToast(`Error al guardar distribución: ${err.message}`, 'error');
     }
+  });
+
+  // Divisor rápido de subzonas de cancha (2, 4, 6 u 8 subzonas)
+  document.querySelectorAll('.btn-split-field').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const count = Number(btn.dataset.splitField);
+      splitFieldIntoSubzones(count);
+    });
   });
 
   // Plantillas de Recinto
@@ -307,7 +366,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!tpl) return;
       document.getElementById('cfg-venue-layout').value = tpl.venueLayout;
       document.getElementById('cfg-stage-label').value = tpl.stageLabel;
+      document.getElementById('cfg-stage-shape').value = tpl.stageShape || 'arch';
       document.getElementById('cfg-stage-position').value = tpl.stagePosition;
+      document.getElementById('cfg-stadium-stage-mode').value = tpl.stadiumStageMode || 'center-360';
       draftZones = JSON.parse(JSON.stringify(tpl.zones));
       renderZoneBuilderRows();
       showToast(`Plantilla cargada. Haz clic en "Guardar Estructura y Diseño" para aplicarla.`, 'info');
@@ -332,7 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
       level: 'Nivel 1 · Principal',
       levelStyle: 'platea',
       sector: 'field',
-      curve: 8,
+      curve: 10,
       offsetX: 0,
       offsetY: 0,
       price: 25,
@@ -348,6 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const previewThemeFromForm = () => {
     const bgPage = document.getElementById('cfg-bg-page').value;
     const isDark = document.documentElement.dataset.themeMode === 'dark' && bgPage === '#0f172a';
+    state.eventConfig.stageShape = document.getElementById('cfg-stage-shape').value;
     applyVisualTheme({
       mode: isDark ? 'dark' : 'light',
       preset: activePreset,
@@ -378,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  ['cfg-accent-color', 'cfg-bg-page', 'cfg-bg-surface', 'cfg-seat-shape', 'cfg-stage-style', 'cfg-logo-url', 'cfg-stage-position'].forEach(id => {
+  ['cfg-accent-color', 'cfg-bg-page', 'cfg-bg-surface', 'cfg-seat-shape', 'cfg-stage-style', 'cfg-logo-url', 'cfg-stage-position', 'cfg-stage-shape'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', previewThemeFromForm);
   });
 
@@ -410,7 +472,11 @@ document.addEventListener('DOMContentLoaded', () => {
       mapHeading: document.getElementById('cfg-map-heading').value.trim().toUpperCase(),
       venueLayout: document.getElementById('cfg-venue-layout').value,
       stageLabel: document.getElementById('cfg-stage-label').value.trim().toUpperCase(),
+      stageShape: document.getElementById('cfg-stage-shape').value,
       stagePosition: document.getElementById('cfg-stage-position').value,
+      stadiumStageMode: document.getElementById('cfg-stadium-stage-mode').value,
+      stageOffsetX: Number(state.eventConfig.stageOffsetX || 0),
+      stageOffsetY: Number(state.eventConfig.stageOffsetY || 0),
       logoUrl: document.getElementById('cfg-logo-url').value.trim(),
       theme: {
         mode: isDark ? 'dark' : 'light',

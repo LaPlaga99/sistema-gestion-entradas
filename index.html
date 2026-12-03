@@ -196,16 +196,16 @@
               <option value="reservado">Solo Ocupados</option>
             </select>
 
-            <!-- BOTONES ADMIN: ARRASTRAR ZONAS EN EL MAPA -->
+            <!-- BOTONES ADMIN: ARRASTRAR ZONAS Y ESCENARIO EN EL MAPA -->
             <button id="btn-toggle-drag-zones" type="button" class="admin-only-control hidden items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold px-3 py-2 rounded-lg border border-amber-300 transition">
               <i data-lucide="move" class="w-3.5 h-3.5"></i>
-              <span id="drag-zones-label">Acomodar Zonas</span>
+              <span id="drag-zones-label">Acomodar Zonas y Escenario</span>
             </button>
             <button id="btn-save-drag-positions" type="button" class="hidden items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-2xs transition">
               <i data-lucide="check" class="w-3.5 h-3.5"></i>
               <span>Guardar Posición</span>
             </button>
-            <button id="btn-reset-drag-positions" type="button" class="hidden items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-300 transition" title="Centrar zonas">
+            <button id="btn-reset-drag-positions" type="button" class="hidden items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-300 transition" title="Centrar zonas y escenario">
               <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             </button>
 
@@ -219,7 +219,7 @@
         <div id="drag-mode-banner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 text-xs px-3.5 py-2 rounded-lg flex items-center justify-between gap-2">
           <span class="font-medium flex items-center gap-1.5">
             <i data-lucide="hand" class="w-4 h-4 text-amber-700 shrink-0"></i>
-            <strong>Modo Diseño Libre Activo:</strong> Arrastra cualquier bloque de zona con el mouse o dedo para acomodar tu mapa y presiona <strong>"Guardar Posición"</strong>.
+            <strong>Modo Diseño Libre Activo:</strong> Arrastra cualquier bloque de zona o el escenario con el mouse o dedo para acomodar tu mapa y presiona <strong>"Guardar Posición"</strong>.
           </span>
         </div>
 
@@ -257,7 +257,7 @@
             <h2 class="text-lg font-extrabold flex items-center gap-2">
               <i data-lucide="layout-template" class="w-5 h-5 text-blue-700"></i> Constructor Interactivo de Recinto y Marca
             </h2>
-            <p class="text-xs opacity-70 mt-1">Elige una arquitectura base (Estadio Ovalado, Teatro por Niveles o Congreso Curvo) y personaliza zonas o arrástralas en el mapa.</p>
+            <p class="text-xs opacity-70 mt-1">Configura estadios ovalados con escenario en cabecera o 360°, teatros con niveles superpuestos o congresos en abanico.</p>
           </div>
           <a href="#/taquilla" class="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver al Plano
@@ -271,7 +271,7 @@
               <div class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
                 <i data-lucide="compass" class="w-4 h-4 text-blue-700"></i> Arquitectura del Recinto (Plantillas Inteligentes)
               </div>
-              <span class="text-[11px] text-slate-500">Carga un diseño base y luego acomoda las zonas arrastrándolas</span>
+              <span class="text-[11px] text-slate-500">Carga un diseño base y luego acomoda las zonas o escenario arrastrándolos</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -279,28 +279,28 @@
                 <div class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
                   <i data-lucide="layers" class="w-4 h-4 text-blue-700"></i> Teatro Clásico (Niveles)
                 </div>
-                <p class="text-[11px] text-slate-500 mt-1">Platea Central, Palcos Laterales y Mezzanine diferenciado por piso.</p>
+                <p class="text-[11px] text-slate-500 mt-1">Platea Central, Palcos Laterales y Mezzanine superpuesto en voladizo.</p>
               </button>
 
               <button type="button" data-venue-tpl="theater_amphitheater" class="venue-tpl-btn p-3 rounded-xl border border-slate-300 bg-white text-left hover:border-purple-600 transition shadow-2xs">
                 <div class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
-                  <i data-lucide="arc-third" class="w-4 h-4 text-purple-700"></i> Teatro Anfiteatro (3 Niveles)
+                  <i data-lucide="layers-3" class="w-4 h-4 text-purple-700"></i> Teatro Anfiteatro (3 Niveles)
                 </div>
-                <p class="text-[11px] text-slate-500 mt-1">Orquesta, Anfiteatro y Galería en abanico semicircular frente a escena.</p>
+                <p class="text-[11px] text-slate-500 mt-1">Orquesta Baja, Anfiteatro Balcón y Galería Alta superpuestos en arco.</p>
               </button>
 
               <button type="button" data-venue-tpl="stadium" class="venue-tpl-btn p-3 rounded-xl border border-slate-300 bg-white text-left hover:border-emerald-600 transition shadow-2xs">
                 <div class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
                   <i data-lucide="circle-dot" class="w-4 h-4 text-emerald-700"></i> Estadio Ovalado + Cancha
                 </div>
-                <p class="text-[11px] text-slate-500 mt-1">Anillo ovalado (Norte, Sur, Oriente, Occidente) rodeando escenario y cancha central.</p>
+                <p class="text-[11px] text-slate-500 mt-1">Anillo elíptico de 1,400 localidades + escenario configurable y subzonas de campo.</p>
               </button>
 
               <button type="button" data-venue-tpl="auditorium" class="venue-tpl-btn p-3 rounded-xl border border-slate-300 bg-white text-left hover:border-teal-600 transition shadow-2xs">
                 <div class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
                   <i data-lucide="presentation" class="w-4 h-4 text-teal-700"></i> Congreso / Foro Curvo
                 </div>
-                <p class="text-[11px] text-slate-500 mt-1">Arcos concéntricos curvados hacia el podio y pantalla panorámica.</p>
+                <p class="text-[11px] text-slate-500 mt-1">Abanico concéntrico cóncavo abrazando el podio y pantalla panorámica.</p>
               </button>
             </div>
           </div>
@@ -322,28 +322,64 @@
             <div>
               <label class="block text-xs font-semibold mb-1">Modo de Arquitectura Visual</label>
               <select id="cfg-venue-layout" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-semibold">
-                <option value="theater">Teatro por Niveles y Cuadrantes</option>
-                <option value="stadium">Estadio Ovalado 360° + Cancha Central</option>
+                <option value="theater">Teatro con Niveles Superpuestos</option>
+                <option value="stadium">Estadio Ovalado 360° + Cancha</option>
                 <option value="congress">Congreso / Anfiteatro Curvo</option>
                 <option value="grid">Cuadrícula Libre</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold mb-1">Nombre y Posición del Escenario</label>
+              <label class="block text-xs font-semibold mb-1">Texto y Forma del Escenario</label>
               <div class="flex gap-2">
-                <input type="text" id="cfg-stage-label" required class="w-3/5 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <select id="cfg-stage-position" class="w-2/5 bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-900 font-semibold">
+                <input type="text" id="cfg-stage-label" required class="w-1/2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
+                <select id="cfg-stage-shape" class="w-1/4 bg-slate-50 border border-slate-300 rounded-xl px-1.5 py-2 text-xs text-slate-900 font-semibold" title="Forma del escenario">
+                  <option value="arch">Arco</option>
+                  <option value="rect">Recto</option>
+                  <option value="circle-360">360° Circular</option>
+                  <option value="t-runway">Pasarela T</option>
+                </select>
+                <select id="cfg-stage-position" class="w-1/4 bg-slate-50 border border-slate-300 rounded-xl px-1.5 py-2 text-xs text-slate-900 font-semibold" title="Ubicación">
                   <option value="top">Arriba</option>
                   <option value="bottom">Abajo</option>
                   <option value="left">Izquierda</option>
                   <option value="right">Derecha</option>
-                  <option value="center">Centro 360°</option>
+                  <option value="center">Centro</option>
                 </select>
               </div>
             </div>
             <div>
               <label class="block text-xs font-semibold mb-1">URL del Logotipo (Opcional)</label>
               <input type="url" id="cfg-logo-url" placeholder="https://.../logo.png" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900">
+            </div>
+          </div>
+
+          <!-- HERRAMIENTA ESPECIAL PARA ESTADIO: DISPOSICIÓN DE ESCENARIO Y SUBZONAS DE CANCHA -->
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-950 flex items-center gap-1.5">
+                <i data-lucide="layout-grid" class="w-4 h-4 text-emerald-700"></i> Configuración de Cancha y Escenario en Estadio
+              </div>
+              <span class="text-[11px] text-emerald-800">Adapta el escenario y subdivide la cancha automáticamente en 2, 4, 6 u 8 zonas</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-950 mb-1">Disposición del Escenario en el Estadio</label>
+                <select id="cfg-stadium-stage-mode" class="w-full bg-white border border-emerald-300 rounded-lg px-3 py-2 text-xs text-slate-900 font-semibold">
+                  <option value="center-360">Escenario Central 360° (Rodeado por subzonas de cancha)</option>
+                  <option value="north-end">Escenario en Cabecera Norte (Cancha frontal al escenario)</option>
+                  <option value="south-end">Escenario en Cabecera Sur (Cancha frontal al escenario)</option>
+                  <option value="t-runway">Escenario + Pasarela Central en T (Subzonas a ambos lados)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-950 mb-1">Dividir Cancha Central en Subzonas</label>
+                <div class="flex gap-2">
+                  <button type="button" data-split-field="2" class="btn-split-field flex-1 py-2 bg-white hover:bg-emerald-100 text-emerald-950 border border-emerald-300 rounded-lg text-xs font-bold transition">2 Zonas</button>
+                  <button type="button" data-split-field="4" class="btn-split-field flex-1 py-2 bg-white hover:bg-emerald-100 text-emerald-950 border border-emerald-300 rounded-lg text-xs font-bold transition">4 Zonas</button>
+                  <button type="button" data-split-field="6" class="btn-split-field flex-1 py-2 bg-white hover:bg-emerald-100 text-emerald-950 border border-emerald-300 rounded-lg text-xs font-bold transition">6 Zonas</button>
+                  <button type="button" data-split-field="8" class="btn-split-field flex-1 py-2 bg-white hover:bg-emerald-100 text-emerald-950 border border-emerald-300 rounded-lg text-xs font-bold transition">8 Zonas</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -409,7 +445,7 @@
             <div class="flex flex-wrap justify-between items-center gap-2">
               <div>
                 <div class="text-xs font-bold uppercase tracking-wider">Zonas, Niveles, Curvatura y Sectores</div>
-                <p class="text-[11px] opacity-70">Define el Nivel (Teatro), Sector (Estadio/Cancha), Curvatura de filas y rangos de asientos.</p>
+                <p class="text-[11px] opacity-70">Define el Nivel (Teatro), Sector (Estadio/Cancha), Curvatura hacia el escenario y rangos de asientos.</p>
               </div>
               <button type="button" id="btn-add-zone" class="brand-btn-primary text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-2xs">
                 <i data-lucide="plus" class="w-4 h-4"></i> Agregar Zona
