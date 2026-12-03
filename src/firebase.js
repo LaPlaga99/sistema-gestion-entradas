@@ -18,7 +18,7 @@ export const db = getFirestore(app);
 export const appId = 'event-tickets-admin-v1';
 
 export const VENUE_TEMPLATES = {
-  // 1. Sala Sinfónica / Orchestra Hall (Inspirado en Imagen 1: Escenario curvo + sectores radiales inclinados)
+  // 1. Sala Sinfónica / Orchestra Hall (Abanico radial encajado sin colisiones)
   orchestra_hall: {
     venueLayout: 'orchestra_hall',
     stageLabel: 'ESCENARIO SINFÓNICO',
@@ -26,16 +26,16 @@ export const VENUE_TEMPLATES = {
     stageShape: 'arch',
     stadiumStageMode: 'center-360',
     zones: [
-      { id: 'oh-lat-izq', name: 'TERRAZAS IZQUIERDA', tag: 'ALTURA LATERAL', level: 'Nivel 1 · Sala Principal', levelStyle: 'palcos', sector: 'west', curve: 10, rotate: -18, offsetX: 0, offsetY: 0, price: 65, start: 241, end: 300, cols: 6, span: 2, badgeColor: '#475569' },
-      { id: 'oh-sec-izq', name: 'PLATEA IZQUIERDA', tag: 'ARCO SINFÓNICO', level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 18, rotate: -10, offsetX: 0, offsetY: 0, price: 95, start: 1, end: 80, cols: 10, span: 3, badgeColor: '#1e3a8a' },
-      { id: 'oh-cen',     name: 'ORQUESTA CENTRAL', tag: 'ZONA ACÚSTICA VIP', level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 130, start: 81, end: 160, cols: 10, span: 2, badgeColor: '#0f766e' },
-      { id: 'oh-sec-der', name: 'PLATEA DERECHA', tag: 'ARCO SINFÓNICO', level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 18, rotate: 10, offsetX: 0, offsetY: 0, price: 95, start: 161, end: 240, cols: 10, span: 3, badgeColor: '#1e3a8a' },
-      { id: 'oh-lat-der', name: 'TERRAZAS DERECHA', tag: 'ALTURA LATERAL', level: 'Nivel 1 · Sala Principal', levelStyle: 'palcos', sector: 'east', curve: 10, rotate: 18, offsetX: 0, offsetY: 0, price: 65, start: 301, end: 360, cols: 6, span: 2, badgeColor: '#475569' },
-      { id: 'oh-coro',    name: 'ANFITEATRO CORAL POSTERIOR', tag: 'ARCO ELEVADO', level: 'Nivel 2 · Balcón Posterior', levelStyle: 'mezzanine', sector: 'south', curve: 26, rotate: 0, offsetX: 0, offsetY: 0, price: 50, start: 361, end: 480, cols: 20, span: 12, badgeColor: '#334155' }
+      { id: 'oh-lat-izq', name: 'TERRAZA OESTE', tag: 'ALTURA IZQ.', level: 'Nivel 1 · Sala Principal', levelStyle: 'palcos', sector: 'west', curve: 8, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 241, end: 288, cols: 6, span: 2, badgeColor: '#475569' },
+      { id: 'oh-sec-izq', name: 'PLATEA IZQUIERDA', tag: 'ALA OESTE', level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 12, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 1, end: 80, cols: 10, span: 3, badgeColor: '#1e3a8a' },
+      { id: 'oh-cen',     name: 'ORQUESTA CENTRAL', tag: 'ZONA ACÚSTICA VIP', level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 130, start: 81, end: 160, cols: 10, span: 2, badgeColor: '#0f766e' },
+      { id: 'oh-sec-der', name: 'PLATEA DERECHA', tag: 'ALA ESTE', level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 12, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 161, end: 240, cols: 10, span: 3, badgeColor: '#1e3a8a' },
+      { id: 'oh-lat-der', name: 'TERRAZA ESTE', tag: 'ALTURA DER.', level: 'Nivel 1 · Sala Principal', levelStyle: 'palcos', sector: 'east', curve: 8, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 289, end: 336, cols: 6, span: 2, badgeColor: '#475569' },
+      { id: 'oh-coro',    name: 'ANFITEATRO CORAL POSTERIOR', tag: 'ARCO ELEVADO', level: 'Nivel 2 · Balcón Posterior', levelStyle: 'mezzanine', sector: 'south', curve: 16, rotate: 0, offsetX: 0, offsetY: 0, price: 50, start: 337, end: 456, cols: 24, span: 12, badgeColor: '#334155' }
     ]
   },
 
-  // 2. Gran Teatro / Ópera 5 Niveles en Herradura (Inspirado en Imagen 2: Platinum, Palcos, Galería, Cazuela Piso 4 y Alta)
+  // 2. Gran Teatro / Ópera 5 Niveles en Herradura Encajada
   grand_opera: {
     venueLayout: 'theater',
     stageLabel: 'ESCENARIO GRAN TEATRO',
@@ -43,17 +43,17 @@ export const VENUE_TEMPLATES = {
     stageShape: 'arch',
     stadiumStageMode: 'center-360',
     zones: [
-      { id: 'go-plat-izq', name: 'PLATEA LATERAL OESTE', tag: 'PISO 1', level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'west', curve: 10, rotate: -6, offsetX: 0, offsetY: 0, price: 380, start: 1, end: 60, cols: 6, span: 3, badgeColor: '#10b981' },
-      { id: 'go-platinum', name: 'PLATINUM CENTRAL', tag: 'FRENTE A ESCENA', level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'field', curve: 16, rotate: 0, offsetX: 0, offsetY: 0, price: 437, start: 61, end: 200, cols: 14, span: 6, badgeColor: '#059669' },
-      { id: 'go-plat-der', name: 'PLATEA LATERAL ESTE', tag: 'PISO 1', level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'east', curve: 10, rotate: 6, offsetX: 0, offsetY: 0, price: 380, start: 201, end: 260, cols: 6, span: 3, badgeColor: '#10b981' },
-      { id: 'go-palcos',   name: 'PALCOS ALTOS Y BAJOS', tag: 'HERRADURA PISO 2', level: 'Nivel 2 · Palcos Altos y Bajos', levelStyle: 'palcos', sector: 'field', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 322, start: 261, end: 360, cols: 20, span: 12, badgeColor: '#d946ef' },
-      { id: 'go-galeria',  name: 'GALERÍA PANORÁMICA', tag: 'PISO 3', level: 'Nivel 3 · Galería', levelStyle: 'mezzanine', sector: 'field', curve: 24, rotate: 0, offsetX: 0, offsetY: 0, price: 207, start: 361, end: 480, cols: 24, span: 12, badgeColor: '#06b6d4' },
-      { id: 'go-cazuela4', name: 'CAZUELA PISO 4', tag: 'PISO 4', level: 'Nivel 4 · Cazuela Piso 4', levelStyle: 'palcos', sector: 'field', curve: 26, rotate: 0, offsetX: 0, offsetY: 0, price: 149, start: 481, end: 580, cols: 20, span: 12, badgeColor: '#ea580c' },
-      { id: 'go-cazuela5', name: 'CAZUELA ALTA CULTURAL', tag: 'PISO 5 SUPERIOR', level: 'Nivel 5 · Cazuela Alta Cultural', levelStyle: 'galeria', sector: 'field', curve: 20, rotate: 0, offsetX: 0, offsetY: 0, price: 48, start: 581, end: 660, cols: 20, span: 12, badgeColor: '#0284c7' }
+      { id: 'go-plat-izq', name: 'PLATEA LATERAL OESTE', tag: 'PISO 1', level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'west', curve: 6, rotate: 0, offsetX: 0, offsetY: 0, price: 380, start: 1, end: 60, cols: 6, span: 3, badgeColor: '#10b981' },
+      { id: 'go-platinum', name: 'PLATINUM CENTRAL', tag: 'FRENTE A ESCENA', level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'field', curve: 12, rotate: 0, offsetX: 0, offsetY: 0, price: 437, start: 61, end: 200, cols: 14, span: 6, badgeColor: '#059669' },
+      { id: 'go-plat-der', name: 'PLATEA LATERAL ESTE', tag: 'PISO 1', level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'east', curve: 6, rotate: 0, offsetX: 0, offsetY: 0, price: 380, start: 201, end: 260, cols: 6, span: 3, badgeColor: '#10b981' },
+      { id: 'go-palcos',   name: 'PALCOS ALTOS Y BAJOS', tag: 'HERRADURA PISO 2', level: 'Nivel 2 · Palcos Altos y Bajos', levelStyle: 'palcos', sector: 'field', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 322, start: 261, end: 360, cols: 25, span: 12, badgeColor: '#d946ef' },
+      { id: 'go-galeria',  name: 'GALERÍA PANORÁMICA', tag: 'PISO 3', level: 'Nivel 3 · Galería', levelStyle: 'mezzanine', sector: 'field', curve: 16, rotate: 0, offsetX: 0, offsetY: 0, price: 207, start: 361, end: 480, cols: 24, span: 12, badgeColor: '#06b6d4' },
+      { id: 'go-cazuela4', name: 'CAZUELA PISO 4', tag: 'PISO 4', level: 'Nivel 4 · Cazuela Piso 4', levelStyle: 'palcos', sector: 'field', curve: 16, rotate: 0, offsetX: 0, offsetY: 0, price: 149, start: 481, end: 580, cols: 25, span: 12, badgeColor: '#ea580c' },
+      { id: 'go-cazuela5', name: 'CAZUELA ALTA CULTURAL', tag: 'PISO 5 SUPERIOR', level: 'Nivel 5 · Cazuela Alta Cultural', levelStyle: 'galeria', sector: 'field', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 48, start: 581, end: 660, cols: 20, span: 12, badgeColor: '#0284c7' }
     ]
   },
 
-  // 3. Estadio Doble Anillo + 6 Subzonas de Cancha A-F (Inspirado en Imágenes 3 y 9)
+  // 3. Estadio Doble Anillo + 6 Subzonas de Cancha A-F (Rompecabezas perfecto)
   stadium_double_ring: {
     venueLayout: 'stadium',
     stageLabel: 'ESCENARIO ESTADIO',
@@ -61,20 +61,20 @@ export const VENUE_TEMPLATES = {
     stageShape: 'rect',
     stadiumStageMode: 'north-end',
     zones: [
-      { id: 'st-norte', name: 'TRIBUNA NORTE (EXT. / INT.)', tag: 'ANILLO NORTE · 240 BUTACAS', level: 'Anillo Tribunas', levelStyle: 'platea', sector: 'north', curve: 18, rotate: 0, offsetX: 0, offsetY: 0, price: 40, start: 1, end: 240, cols: 30, span: 12, badgeColor: '#1e293b' },
-      { id: 'st-occ',   name: 'OCCIDENTE L / M / N / O', tag: 'DOBLE ANILLO OESTE', level: 'Anillo Tribunas', levelStyle: 'palcos', sector: 'west', curve: 12, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 241, end: 420, cols: 10, span: 3, badgeColor: '#334155' },
-      { id: 'st-int-a', name: 'SECTOR INTERIOR A', tag: 'CANCHA FRONTAL IZQ.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 180, start: 421, end: 480, cols: 10, span: 6, badgeColor: '#6366f1' },
-      { id: 'st-int-b', name: 'SECTOR INTERIOR B', tag: 'CANCHA FRONTAL DER.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 180, start: 481, end: 540, cols: 10, span: 6, badgeColor: '#ec4899' },
-      { id: 'st-int-c', name: 'SECTOR INTERIOR C', tag: 'CANCHA MEDIA IZQ.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 140, start: 541, end: 600, cols: 10, span: 6, badgeColor: '#6366f1' },
-      { id: 'st-int-d', name: 'SECTOR INTERIOR D', tag: 'CANCHA MEDIA DER.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 140, start: 601, end: 660, cols: 10, span: 6, badgeColor: '#ec4899' },
-      { id: 'st-int-e', name: 'SECTOR INTERIOR E', tag: 'CANCHA POSTERIOR IZQ.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 110, start: 661, end: 720, cols: 10, span: 6, badgeColor: '#818cf8' },
-      { id: 'st-int-f', name: 'SECTOR INTERIOR F', tag: 'CANCHA POSTERIOR DER.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 110, start: 721, end: 780, cols: 10, span: 6, badgeColor: '#f472b6' },
-      { id: 'st-ori',   name: 'ORIENTE H / I / J / K', tag: 'DOBLE ANILLO ESTE', level: 'Anillo Tribunas', levelStyle: 'palcos', sector: 'east', curve: 12, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 781, end: 960, cols: 10, span: 3, badgeColor: '#334155' },
-      { id: 'st-sur',   name: 'TRIBUNA SUR P / Q', tag: 'ANILLO SUR · 240 BUTACAS', level: 'Anillo Tribunas', levelStyle: 'platea', sector: 'south', curve: 18, rotate: 0, offsetX: 0, offsetY: 0, price: 40, start: 961, end: 1200, cols: 30, span: 12, badgeColor: '#1e293b' }
+      { id: 'st-norte', name: 'TRIBUNA NORTE', tag: 'ANILLO NORTE · 180 BUTACAS', level: 'Anillo Tribunas', levelStyle: 'platea', sector: 'north', curve: 12, rotate: 0, offsetX: 0, offsetY: 0, price: 40, start: 1, end: 180, cols: 30, span: 12, badgeColor: '#1e293b' },
+      { id: 'st-occ',   name: 'OCCIDENTE L / M / N / O', tag: 'TRIBUNA OESTE', level: 'Anillo Tribunas', levelStyle: 'palcos', sector: 'west', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 181, end: 324, cols: 8, span: 3, badgeColor: '#334155' },
+      { id: 'st-int-a', name: 'SECTOR INTERIOR A', tag: 'CANCHA FRONTAL IZQ.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 180, start: 325, end: 374, cols: 10, span: 6, badgeColor: '#6366f1' },
+      { id: 'st-int-b', name: 'SECTOR INTERIOR B', tag: 'CANCHA FRONTAL DER.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 180, start: 375, end: 424, cols: 10, span: 6, badgeColor: '#ec4899' },
+      { id: 'st-int-c', name: 'SECTOR INTERIOR C', tag: 'CANCHA MEDIA IZQ.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 140, start: 425, end: 474, cols: 10, span: 6, badgeColor: '#6366f1' },
+      { id: 'st-int-d', name: 'SECTOR INTERIOR D', tag: 'CANCHA MEDIA DER.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 140, start: 475, end: 524, cols: 10, span: 6, badgeColor: '#ec4899' },
+      { id: 'st-int-e', name: 'SECTOR INTERIOR E', tag: 'CANCHA POSTERIOR IZQ.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 110, start: 525, end: 574, cols: 10, span: 6, badgeColor: '#818cf8' },
+      { id: 'st-int-f', name: 'SECTOR INTERIOR F', tag: 'CANCHA POSTERIOR DER.', level: 'Cancha Interior', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 110, start: 575, end: 624, cols: 10, span: 6, badgeColor: '#f472b6' },
+      { id: 'st-ori',   name: 'ORIENTE H / I / J / K', tag: 'TRIBUNA ESTE', level: 'Anillo Tribunas', levelStyle: 'palcos', sector: 'east', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 625, end: 768, cols: 8, span: 3, badgeColor: '#334155' },
+      { id: 'st-sur',   name: 'TRIBUNA SUR P / Q', tag: 'ANILLO SUR · 180 BUTACAS', level: 'Anillo Tribunas', levelStyle: 'platea', sector: 'south', curve: 12, rotate: 0, offsetX: 0, offsetY: 0, price: 40, start: 769, end: 948, cols: 30, span: 12, badgeColor: '#1e293b' }
     ]
   },
 
-  // 4. Coliseo / Arena 360° con Escenario Hueso Central (Inspirado en Imágenes 6 y 7)
+  // 4. Coliseo / Arena 360° con Escenario Hueso Central (Rompecabezas radial exacto)
   coliseum_360: {
     venueLayout: 'stadium',
     stageLabel: 'STAGE 360° CENTRAL',
@@ -82,18 +82,18 @@ export const VENUE_TEMPLATES = {
     stageShape: 'bone-360',
     stadiumStageMode: 'center-360',
     zones: [
-      { id: 'col-sup-n', name: 'NIVEL SUPERIOR NORTE (U213-U218)', tag: 'ANILLO EXTERIOR ALTO', level: 'Nivel Superior', levelStyle: 'galeria', sector: 'north', curve: 20, rotate: 0, offsetX: 0, offsetY: 0, price: 35, start: 1, end: 180, cols: 30, span: 12, badgeColor: '#f97316' },
-      { id: 'col-prin-o', name: 'NIVEL PRINCIPAL OESTE (L118-L123)', tag: 'ANILLO INTERMEDIO', level: 'Nivel Principal', levelStyle: 'mezzanine', sector: 'west', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 181, end: 320, cols: 10, span: 3, badgeColor: '#8b5cf6' },
-      { id: 'col-arena-n', name: 'ARENA RINGSIDE NORTE (4-7)', tag: 'ZONA VIP CENTRAL', level: 'Arena', levelStyle: 'platea', sector: 'field', curve: 6, rotate: 0, offsetX: 0, offsetY: 0, price: 250, start: 321, end: 380, cols: 15, span: 6, badgeColor: '#e11d48' },
-      { id: 'col-club-n',  name: 'CLUB SEATS NORTE (113-116)', tag: 'PREFERENCIAL', level: 'Club Seat', levelStyle: 'palcos', sector: 'field', curve: 8, rotate: 0, offsetX: 0, offsetY: 0, price: 125, start: 381, end: 440, cols: 15, span: 6, badgeColor: '#0284c7' },
-      { id: 'col-arena-s', name: 'ARENA RINGSIDE SUR (1-2 / 9-10)', tag: 'ZONA VIP CENTRAL', level: 'Arena', levelStyle: 'platea', sector: 'field', curve: 6, rotate: 0, offsetX: 0, offsetY: 0, price: 250, start: 441, end: 500, cols: 15, span: 6, badgeColor: '#e11d48' },
-      { id: 'col-club-s',  name: 'CLUB SEATS SUR (101-128)', tag: 'PREFERENCIAL', level: 'Club Seat', levelStyle: 'palcos', sector: 'field', curve: 8, rotate: 0, offsetX: 0, offsetY: 0, price: 125, start: 501, end: 560, cols: 15, span: 6, badgeColor: '#0284c7' },
-      { id: 'col-prin-e', name: 'NIVEL PRINCIPAL ESTE (L105-L110)', tag: 'ANILLO INTERMEDIO', level: 'Nivel Principal', levelStyle: 'mezzanine', sector: 'east', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 561, end: 700, cols: 10, span: 3, badgeColor: '#8b5cf6' },
-      { id: 'col-sup-s', name: 'NIVEL SUPERIOR SUR (U204-U228)', tag: 'ANILLO EXTERIOR ALTO', level: 'Nivel Superior', levelStyle: 'galeria', sector: 'south', curve: 20, rotate: 0, offsetX: 0, offsetY: 0, price: 35, start: 701, end: 880, cols: 30, span: 12, badgeColor: '#f97316' }
+      { id: 'col-sup-n',  name: 'NIVEL SUPERIOR NORTE (U213-U218)', tag: 'ANILLO EXTERIOR ALTO', level: 'Nivel Superior', levelStyle: 'galeria', sector: 'north', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 35, start: 1, end: 150, cols: 30, span: 12, badgeColor: '#f97316' },
+      { id: 'col-prin-o', name: 'NIVEL PRINCIPAL OESTE (L118-L123)', tag: 'ANILLO INTERMEDIO', level: 'Nivel Principal', levelStyle: 'mezzanine', sector: 'west', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 151, end: 270, cols: 8, span: 3, badgeColor: '#8b5cf6' },
+      { id: 'col-arena-n', name: 'ARENA RINGSIDE NORTE (4-7)', tag: 'ZONA VIP CENTRAL', level: 'Arena', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 250, start: 271, end: 320, cols: 10, span: 6, badgeColor: '#e11d48' },
+      { id: 'col-club-n',  name: 'CLUB SEATS NORTE (113-116)', tag: 'PREFERENCIAL', level: 'Club Seat', levelStyle: 'palcos', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 125, start: 321, end: 370, cols: 10, span: 6, badgeColor: '#0284c7' },
+      { id: 'col-arena-s', name: 'ARENA RINGSIDE SUR (1-2 / 9-10)', tag: 'ZONA VIP CENTRAL', level: 'Arena', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 250, start: 371, end: 420, cols: 10, span: 6, badgeColor: '#e11d48' },
+      { id: 'col-club-s',  name: 'CLUB SEATS SUR (101-128)', tag: 'PREFERENCIAL', level: 'Club Seat', levelStyle: 'palcos', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 125, start: 421, end: 470, cols: 10, span: 6, badgeColor: '#0284c7' },
+      { id: 'col-prin-e', name: 'NIVEL PRINCIPAL ESTE (L105-L110)', tag: 'ANILLO INTERMEDIO', level: 'Nivel Principal', levelStyle: 'mezzanine', sector: 'east', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 471, end: 590, cols: 8, span: 3, badgeColor: '#8b5cf6' },
+      { id: 'col-sup-s',  name: 'NIVEL SUPERIOR SUR (U204-U228)', tag: 'ANILLO EXTERIOR ALTO', level: 'Nivel Superior', levelStyle: 'galeria', sector: 'south', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 35, start: 591, end: 740, cols: 30, span: 12, badgeColor: '#f97316' }
     ]
   },
 
-  // 5. Concierto / Teatro Fan Zone + Parter + Alas Laterales (Inspirado en Imágenes 5 y 10)
+  // 5. Concierto / Teatro Fan Zone + Parter + Alas Laterales Encajadas
   concert_fanzone: {
     venueLayout: 'theater',
     stageLabel: 'SCENE / ESCENARIO',
@@ -103,10 +103,10 @@ export const VENUE_TEMPLATES = {
     zones: [
       { id: 'fz-1', name: 'FAN ZONE 1', tag: 'FRENTE AL ESCENARIO', level: 'Nivel 1 · Fan Zone & Parter', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 180, start: 1, end: 60, cols: 15, span: 6, badgeColor: '#3b82f6' },
       { id: 'fz-2', name: 'FAN ZONE 2', tag: 'SEGUNDA LÍNEA VIP', level: 'Nivel 1 · Fan Zone & Parter', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 150, start: 61, end: 120, cols: 15, span: 6, badgeColor: '#ec4899' },
-      { id: 'fz-lat-izq', name: 'ALA LATERAL OESTE', tag: 'VISIÓN ANGULAR', level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'west', curve: 8, rotate: -14, offsetX: 0, offsetY: 0, price: 90, start: 121, end: 176, cols: 7, span: 3, badgeColor: '#10b981' },
-      { id: 'fz-parter',  name: 'PARTER CENTRAL', tag: 'BUTACAS NUMERADAS', level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'field', curve: 10, rotate: 0, offsetX: 0, offsetY: 0, price: 110, start: 177, end: 272, cols: 12, span: 6, badgeColor: '#ef4444' },
-      { id: 'fz-lat-der', name: 'ALA LATERAL ESTE', tag: 'VISIÓN ANGULAR', level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'east', curve: 8, rotate: 14, offsetX: 0, offsetY: 0, price: 90, start: 273, end: 328, cols: 7, span: 3, badgeColor: '#10b981' },
-      { id: 'fz-econ',    name: 'ECONOMY / GENERAL POSTERIOR', tag: 'ANILLO TRASERO', level: 'Nivel 3 · Economy / Galería', levelStyle: 'mezzanine', sector: 'south', curve: 18, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 329, end: 448, cols: 20, span: 12, badgeColor: '#06b6d4' }
+      { id: 'fz-lat-izq', name: 'ALA LATERAL OESTE', tag: 'VISIÓN ANGULAR', level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'west', curve: 6, rotate: 0, offsetX: 0, offsetY: 0, price: 90, start: 121, end: 176, cols: 7, span: 3, badgeColor: '#10b981' },
+      { id: 'fz-parter',  name: 'PARTER CENTRAL', tag: 'BUTACAS NUMERADAS', level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'field', curve: 8, rotate: 0, offsetX: 0, offsetY: 0, price: 110, start: 177, end: 272, cols: 12, span: 6, badgeColor: '#ef4444' },
+      { id: 'fz-lat-der', name: 'ALA LATERAL ESTE', tag: 'VISIÓN ANGULAR', level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'east', curve: 6, rotate: 0, offsetX: 0, offsetY: 0, price: 90, start: 273, end: 328, cols: 7, span: 3, badgeColor: '#10b981' },
+      { id: 'fz-econ',    name: 'ECONOMY / GENERAL POSTERIOR', tag: 'ANILLO TRASERO', level: 'Nivel 3 · Economy / Galería', levelStyle: 'mezzanine', sector: 'south', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 329, end: 448, cols: 24, span: 12, badgeColor: '#06b6d4' }
     ]
   },
 
@@ -118,8 +118,8 @@ export const VENUE_TEMPLATES = {
     stageShape: 'arch',
     stadiumStageMode: 'north-end',
     zones: [
-      { id: 'au-dir', name: 'DIRECTIVOS Y PONENTES', tag: 'ARCO FRONTAL · FILAS 1-4', level: 'Nivel 1 · Zona Frontal', levelStyle: 'platea', sector: 'field', curve: 24, rotate: 0, offsetX: 0, offsetY: 0, price: 0, start: 1, end: 64, cols: 16, span: 12, badgeColor: '#1e3a8a' },
-      { id: 'au-inv', name: 'DELEGADOS E INVITADOS', tag: 'ARCO GENERAL · FILAS 5-12', level: 'Nivel 2 · Anfiteatro', levelStyle: 'mezzanine', sector: 'field', curve: 28, rotate: 0, offsetX: 0, offsetY: 0, price: 50, start: 65, end: 224, cols: 20, span: 12, badgeColor: '#0f766e' }
+      { id: 'au-dir', name: 'DIRECTIVOS Y PONENTES', tag: 'ARCO FRONTAL · FILAS 1-4', level: 'Nivel 1 · Zona Frontal', levelStyle: 'platea', sector: 'field', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 0, start: 1, end: 64, cols: 16, span: 12, badgeColor: '#1e3a8a' },
+      { id: 'au-inv', name: 'DELEGADOS E INVITADOS', tag: 'ARCO GENERAL · FILAS 5-12', level: 'Nivel 2 · Anfiteatro', levelStyle: 'mezzanine', sector: 'field', curve: 18, rotate: 0, offsetX: 0, offsetY: 0, price: 50, start: 65, end: 224, cols: 20, span: 12, badgeColor: '#0f766e' }
     ]
   }
 };
@@ -128,7 +128,7 @@ export const DEFAULT_EVENT_CONFIG = {
   title: 'Sinfónica de Chiclayo',
   subtitle: 'SISTEMA DE GESTIÓN Y RESERVA DE BUTACAS',
   mapHeading: 'DISTRIBUCIÓN DE BUTACAS',
-  venueLayout: 'grand_opera' === 'grand_opera' ? 'theater' : 'theater',
+  venueLayout: 'theater',
   stageLabel: 'ESCENARIO PRINCIPAL',
   stagePosition: 'top',
   stageShape: 'arch',
