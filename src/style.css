@@ -43,14 +43,14 @@ body {
   box-shadow: 0 6px 18px -3px rgba(15, 23, 42, 0.22);
 }
 .stage-style-curtain {
-  background-color: var(--brand-bg-surface);
-  color: var(--brand-text-primary);
+  background-color: #0f172a;
+  color: #ffffff;
   border: 2px solid var(--brand-accent);
 }
 .stage-style-minimal {
-  background-color: rgba(148, 163, 184, 0.15);
+  background-color: rgba(148, 163, 184, 0.18);
   color: var(--brand-text-primary);
-  border: 1px dashed rgba(148, 163, 184, 0.6);
+  border: 1.5px dashed rgba(148, 163, 184, 0.7);
 }
 
 /* Filas curvas cóncavas hacia el escenario */
@@ -58,8 +58,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 12px 6px 8px;
+  gap: 5px;
+  padding: 10px 4px 6px;
   overflow: visible;
 }
 
@@ -72,8 +72,8 @@ body {
 }
 
 .curved-seat-row .seat-btn {
-  width: 24px;
-  height: 22px;
+  width: 23px;
+  height: 21px;
   flex-shrink: 0;
 }
 
@@ -86,9 +86,9 @@ body {
 
 .seat-btn {
   border-radius: var(--seat-radius);
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 700;
-  height: 22px;
+  height: 21px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,8 +98,8 @@ body {
   line-height: 1;
 }
 .seat-btn:hover {
-  transform: scale(1.2) !important;
-  z-index: 25;
+  transform: scale(1.22) !important;
+  z-index: 30;
 }
 
 /* Estados de butaca en Tema Claro */
@@ -153,44 +153,44 @@ body {
   color: #0f172a !important;
   border: 2px solid #b45309 !important;
   box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
-  transform: scale(1.14) !important;
-  z-index: 20;
+  transform: scale(1.16) !important;
+  z-index: 25;
 }
 
-/* Estadio Realista Ovalado 360 */
+/* Estadio / Coliseo Ovalado 360 */
 .stadium-oval-shell {
-  border-radius: 72px;
+  border-radius: 80px;
   position: relative;
 }
 @media (min-width: 1024px) {
   .stadium-oval-shell {
-    border-radius: 240px / 170px;
+    border-radius: 260px / 185px;
   }
 }
 
 .stadium-pitch-oval {
-  border-radius: 48px;
+  border-radius: 54px;
 }
 @media (min-width: 1024px) {
   .stadium-pitch-oval {
-    border-radius: 160px / 120px;
+    border-radius: 170px / 125px;
   }
 }
 
-/* Niveles superpuestos en Teatro (efecto balcón / mezzanine elevado) */
+/* Niveles superpuestos en Teatro / Ópera (efecto balcón / cazuela elevado) */
 .theater-level-tier {
   position: relative;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .theater-level-overhang {
-  margin-top: -14px;
+  margin-top: -12px;
   box-shadow: 0 -10px 24px -8px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 [data-theme-mode="dark"] .theater-level-overhang {
   box-shadow: 0 -12px 26px -6px rgba(0, 0, 0, 0.55);
 }
 
-/* Elementos arrastrables en modo edición libre */
+/* Elementos arrastrables y seleccionables en modo edición en vivo */
 .zone-draggable {
   touch-action: none;
   cursor: grab;
@@ -202,14 +202,18 @@ body {
   outline: 2px dashed var(--brand-accent);
   outline-offset: 3px;
 }
+.zone-inspector-selected {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 3px;
+}
 
 @media (max-width: 640px) {
   .seat-btn {
     font-size: 7px;
-    height: 19px;
+    height: 18px;
   }
   .curved-seat-row .seat-btn {
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
   }
 }
