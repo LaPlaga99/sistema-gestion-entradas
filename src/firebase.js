@@ -17,6 +17,13 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const appId = 'event-tickets-admin-v1';
 
+// Recintos de tipo Teatro / Sala Sinfónica / Auditorio mantienen vista directa rectangular por zonas
+export const THEATER_AUDITORIUM_LAYOUTS = ['theater', 'orchestra_hall', 'congress'];
+
+export function isTheaterOrAuditoriumLayout(layout) {
+  return THEATER_AUDITORIUM_LAYOUTS.includes(layout);
+}
+
 export const VENUE_TEMPLATES = {
   // 0. Mega Estadio / Festival Masivo 100,000+ (Navegación Jerárquica Drill-Down + Admisión General)
   mega_festival: {
@@ -34,52 +41,52 @@ export const VENUE_TEMPLATES = {
       { id: 'mf-sur-general', name: 'TRIBUNA SUR POPULARS', tag: 'ADMISIÓN GENERAL · CUPOS', zoneType: 'general', capacity: 28000, level: 'Anillo Tribunas', levelStyle: 'galeria', sector: 'south', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 75, start: 0, end: 0, cols: 40, span: 12, badgeColor: '#475569' },
       { id: 'mf-occidente-1', name: 'OCCIDENTE NUMERADA VIP', tag: 'NUMERADA · BLOQUE O1', zoneType: 'numbered', capacity: 900, level: 'Anillo Tribunas', levelStyle: 'palcos', sector: 'west', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 260, start: 2701, end: 3600, cols: 30, span: 3, badgeColor: '#7c3aed' },
       { id: 'mf-occidente-2', name: 'OCCIDENTE ALTA', tag: 'ADMISIÓN GENERAL · CUPOS', zoneType: 'general', capacity: 18000, level: 'Anillo Tribunas', levelStyle: 'galeria', sector: 'west', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 115, start: 0, end: 0, cols: 30, span: 3, badgeColor: '#8b5cf6' },
-      { id: 'mf-campo-platinum', name: 'CAMPO PLATINUM FRONT STAGE', tag: 'ADMISIÓN GENERAL · DE PIE', zoneType: 'general', capacity: 12000, level: 'Cancha Masiva', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 420, start: 0, end: 0, cols: 10, span: 6, badgeColor: '#e11d48' },
+      { id: 'mf-campo-platinum', name: 'CAMPO PLATINUM FRONT STAGE', tag: 'ADMISIÓN GENERAL · DE PIE', zoneType: 'general', capacity: 12000, level: 'Cancha Masiva', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 420, start: 0, end: 0, priceLabel: '', cols: 10, span: 6, badgeColor: '#e11d48' },
       { id: 'mf-campo-vip',      name: 'CAMPO VIP GENERAL', tag: 'ADMISIÓN GENERAL · DE PIE', zoneType: 'general', capacity: 25000, level: 'Cancha Masiva', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 210, start: 0, end: 0, cols: 10, span: 6, badgeColor: '#f59e0b' }
     ]
   },
 
-  // 1. Gran Teatro / Ópera 5 Niveles en Herradura Polar Encajada
+  // 1. Gran Teatro / Ópera (Diseño Rectangular por Zonas y Niveles — Butacas Directas)
   grand_opera: {
     venueLayout: 'theater',
-    scaleMode: 'auto',
+    scaleMode: 'direct',
     stageLabel: 'ESCENARIO GRAN TEATRO',
     stagePosition: 'top',
-    stageShape: 'arch',
+    stageShape: 'rect',
     stadiumStageMode: 'center-360',
     zones: [
-      { id: 'go-plat-izq', name: 'PLATEA OESTE', tag: 'PISO 1', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'west', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 380, start: 1, end: 48, cols: 6, span: 3, badgeColor: '#10b981' },
-      { id: 'go-platinum', name: 'PLATINUM CENTRAL', tag: 'FRENTE A ESCENA', zoneType: 'numbered', capacity: 120, level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'field', curve: 16, rotate: 0, offsetX: 0, offsetY: 0, price: 437, start: 49, end: 168, cols: 15, span: 6, badgeColor: '#059669' },
-      { id: 'go-plat-der', name: 'PLATEA ESTE', tag: 'PISO 1', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Platinum + Platea', levelStyle: 'platea', sector: 'east', curve: 14, rotate: 0, offsetX: 0, offsetY: 0, price: 380, start: 169, end: 216, cols: 6, span: 3, badgeColor: '#10b981' },
-      { id: 'go-palcos',   name: 'PALCOS ALTOS Y BAJOS', tag: 'HERRADURA PISO 2', zoneType: 'numbered', capacity: 90, level: 'Nivel 2 · Palcos Altos y Bajos', levelStyle: 'palcos', sector: 'south', curve: 20, rotate: 0, offsetX: 0, offsetY: 0, price: 322, start: 217, end: 306, cols: 30, span: 12, badgeColor: '#d946ef' },
-      { id: 'go-galeria',  name: 'GALERÍA PANORÁMICA', tag: 'ANILLO PISO 3', zoneType: 'numbered', capacity: 108, level: 'Nivel 3 · Galería', levelStyle: 'mezzanine', sector: 'south', curve: 24, rotate: 0, offsetX: 0, offsetY: 0, price: 207, start: 307, end: 414, cols: 36, span: 12, badgeColor: '#06b6d4' },
-      { id: 'go-cazuela4', name: 'CAZUELA PISO 4', tag: 'ANILLO PISO 4', zoneType: 'numbered', capacity: 108, level: 'Nivel 4 · Cazuela Piso 4', levelStyle: 'palcos', sector: 'south', curve: 28, rotate: 0, offsetX: 0, offsetY: 0, price: 149, start: 415, end: 522, cols: 36, span: 12, badgeColor: '#ea580c' },
-      { id: 'go-cazuela5', name: 'CAZUELA ALTA CULTURAL', tag: 'ANILLO PISO 5', zoneType: 'numbered', capacity: 90, level: 'Nivel 5 · Cazuela Alta Cultural', levelStyle: 'galeria', sector: 'south', curve: 30, rotate: 0, offsetX: 0, offsetY: 0, price: 48, start: 523, end: 612, cols: 30, span: 12, badgeColor: '#0284c7' }
+      { id: 'go-plat-izq', name: 'PLATEA OESTE', tag: 'PISO 1 · ALA IZQ.', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Platea y Platinum', levelStyle: 'platea', sector: 'west', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 380, start: 1, end: 48, cols: 6, span: 3, badgeColor: '#10b981' },
+      { id: 'go-platinum', name: 'PLATINUM CENTRAL', tag: 'FRENTE A ESCENA', zoneType: 'numbered', capacity: 120, level: 'Nivel 1 · Platea y Platinum', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 437, start: 49, end: 168, cols: 15, span: 6, badgeColor: '#059669' },
+      { id: 'go-plat-der', name: 'PLATEA ESTE', tag: 'PISO 1 · ALA DER.', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Platea y Platinum', levelStyle: 'platea', sector: 'east', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 380, start: 169, end: 216, cols: 6, span: 3, badgeColor: '#10b981' },
+      { id: 'go-palcos',   name: 'PALCOS ALTOS Y BAJOS', tag: 'PISO 2', zoneType: 'numbered', capacity: 90, level: 'Nivel 2 · Palcos', levelStyle: 'palcos', sector: 'south', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 322, start: 217, end: 306, cols: 30, span: 12, badgeColor: '#d946ef' },
+      { id: 'go-galeria',  name: 'GALERÍA PANORÁMICA', tag: 'PISO 3', zoneType: 'numbered', capacity: 108, level: 'Nivel 3 · Galería', levelStyle: 'mezzanine', sector: 'south', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 207, start: 307, end: 414, cols: 36, span: 12, badgeColor: '#06b6d4' },
+      { id: 'go-cazuela4', name: 'CAZUELA PISO 4', tag: 'PISO 4', zoneType: 'numbered', capacity: 108, level: 'Nivel 4 · Cazuela', levelStyle: 'palcos', sector: 'south', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 149, start: 415, end: 522, cols: 36, span: 12, badgeColor: '#ea580c' },
+      { id: 'go-cazuela5', name: 'CAZUELA ALTA CULTURAL', tag: 'PISO 5', zoneType: 'numbered', capacity: 90, level: 'Nivel 5 · Cazuela Alta', levelStyle: 'galeria', sector: 'south', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 48, start: 523, end: 612, cols: 30, span: 12, badgeColor: '#0284c7' }
     ]
   },
 
-  // 2. Orchestra Hall / Sala Sinfónica Radial en Abanico
+  // 2. Orchestra Hall / Sala Sinfónica (Diseño Rectangular por Bloques — Butacas Directas)
   orchestra_hall: {
     venueLayout: 'orchestra_hall',
-    scaleMode: 'auto',
+    scaleMode: 'direct',
     stageLabel: 'ESCENARIO SINFÓNICO',
     stagePosition: 'top',
-    stageShape: 'arch',
+    stageShape: 'rect',
     stadiumStageMode: 'center-360',
     zones: [
-      { id: 'oh-lat-izq', name: 'TERRAZA OESTE', tag: 'ALTURA IZQ.', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Sala Principal', levelStyle: 'palcos', sector: 'west', curve: 18, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 211, end: 258, cols: 8, span: 2, badgeColor: '#475569' },
-      { id: 'oh-sec-izq', name: 'PLATEA IZQUIERDA', tag: 'ALA OESTE', zoneType: 'numbered', capacity: 70, level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 20, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 1, end: 70, cols: 10, span: 3, badgeColor: '#1e3a8a' },
-      { id: 'oh-cen',     name: 'ORQUESTA CENTRAL', tag: 'ZONA ACÚSTICA VIP', zoneType: 'numbered', capacity: 70, level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 130, start: 71, end: 140, cols: 10, span: 2, badgeColor: '#0f766e' },
-      { id: 'oh-sec-der', name: 'PLATEA DERECHA', tag: 'ALA ESTE', zoneType: 'numbered', capacity: 70, level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 20, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 141, end: 210, cols: 10, span: 3, badgeColor: '#1e3a8a' },
-      { id: 'oh-lat-der', name: 'TERRAZA ESTE', tag: 'ALTURA DER.', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Sala Principal', levelStyle: 'palcos', sector: 'east', curve: 18, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 259, end: 306, cols: 8, span: 2, badgeColor: '#475569' },
-      { id: 'oh-coro',    name: 'ANFITEATRO CORAL POSTERIOR', tag: 'ARCO ELEVADO', zoneType: 'numbered', capacity: 120, level: 'Nivel 2 · Balcón Posterior', levelStyle: 'mezzanine', sector: 'south', curve: 28, rotate: 0, offsetX: 0, offsetY: 0, price: 50, start: 307, end: 426, cols: 30, span: 12, badgeColor: '#334155' }
+      { id: 'oh-lat-izq', name: 'TERRAZA OESTE', tag: 'BALCÓN IZQ.', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Sala Principal', levelStyle: 'palcos', sector: 'west', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 211, end: 258, cols: 8, span: 2, badgeColor: '#475569' },
+      { id: 'oh-sec-izq', name: 'PLATEA IZQUIERDA', tag: 'ALA OESTE', zoneType: 'numbered', capacity: 70, level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 1, end: 70, cols: 10, span: 3, badgeColor: '#1e3a8a' },
+      { id: 'oh-cen',     name: 'ORQUESTA CENTRAL', tag: 'ZONA ACÚSTICA VIP', zoneType: 'numbered', capacity: 70, level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 130, start: 71, end: 140, cols: 10, span: 2, badgeColor: '#0f766e' },
+      { id: 'oh-sec-der', name: 'PLATEA DERECHA', tag: 'ALA ESTE', zoneType: 'numbered', capacity: 70, level: 'Nivel 1 · Sala Principal', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 95, start: 141, end: 210, cols: 10, span: 3, badgeColor: '#1e3a8a' },
+      { id: 'oh-lat-der', name: 'TERRAZA ESTE', tag: 'BALCÓN DER.', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Sala Principal', levelStyle: 'palcos', sector: 'east', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 259, end: 306, cols: 8, span: 2, badgeColor: '#475569' },
+      { id: 'oh-coro',    name: 'ANFITEATRO CORAL POSTERIOR', tag: 'NIVEL ELEVADO', zoneType: 'numbered', capacity: 120, level: 'Nivel 2 · Balcón Posterior', levelStyle: 'mezzanine', sector: 'south', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 50, start: 307, end: 426, cols: 30, span: 12, badgeColor: '#334155' }
     ]
   },
 
-  // 3. Estadio Doble Anillo Polar + 6 Subzonas de Cancha A-F
+  // 3. Estadio Doble Anillo Polar + 6 Subzonas de Cancha A-F (Navegación Jerárquica Drill-Down)
   stadium_double_ring: {
     venueLayout: 'stadium',
-    scaleMode: 'auto',
+    scaleMode: 'macro',
     stageLabel: 'ESCENARIO ESTADIO',
     stagePosition: 'north-end',
     stageShape: 'rect',
@@ -98,10 +105,10 @@ export const VENUE_TEMPLATES = {
     ]
   },
 
-  // 4. Coliseo / Arena 360° de Cuñas Polares Multinivel
+  // 4. Coliseo / Arena 360° de Cuñas Polares Multinivel (Navegación Jerárquica Drill-Down)
   coliseum_360: {
     venueLayout: 'stadium',
-    scaleMode: 'auto',
+    scaleMode: 'macro',
     stageLabel: 'STAGE 360° CENTRAL',
     stagePosition: 'center',
     stageShape: 'bone-360',
@@ -118,35 +125,36 @@ export const VENUE_TEMPLATES = {
     ]
   },
 
-  // 5. Concierto Fan Zone + Parter + Admisión General Posterior
+  // 5. Concierto Fan Zone + Parter + Admisión General (Navegación Jerárquica Drill-Down + GA)
   concert_fanzone: {
-    venueLayout: 'theater',
-    scaleMode: 'auto',
-    stageLabel: 'SCENE / ESCENARIO',
-    stagePosition: 'top',
+    venueLayout: 'stadium',
+    scaleMode: 'macro',
+    stageLabel: 'SCENE / ESCENARIO CONCIERTO',
+    stagePosition: 'north-end',
     stageShape: 't-runway',
     stadiumStageMode: 't-runway',
     zones: [
-      { id: 'fz-1', name: 'FAN ZONE 1', tag: 'FRENTE AL ESCENARIO', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Fan Zone VIP', levelStyle: 'platea', sector: 'field', curve: 10, rotate: 0, offsetX: 0, offsetY: 0, price: 180, start: 1, end: 48, cols: 16, span: 6, badgeColor: '#3b82f6' },
-      { id: 'fz-2', name: 'FAN ZONE 2', tag: 'SEGUNDA LÍNEA VIP', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Fan Zone VIP', levelStyle: 'platea', sector: 'field', curve: 12, rotate: 0, offsetX: 0, offsetY: 0, price: 150, start: 49, end: 96, cols: 16, span: 6, badgeColor: '#ec4899' },
-      { id: 'fz-lat-izq', name: 'ALA LATERAL OESTE', tag: 'VISIÓN ANGULAR', zoneType: 'numbered', capacity: 48, level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'west', curve: 16, rotate: 0, offsetX: 0, offsetY: 0, price: 90, start: 97, end: 144, cols: 8, span: 3, badgeColor: '#10b981' },
-      { id: 'fz-parter',  name: 'PARTER CENTRAL', tag: 'BUTACAS NUMERADAS', zoneType: 'numbered', capacity: 84, level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'field', curve: 16, rotate: 0, offsetX: 0, offsetY: 0, price: 110, start: 145, end: 228, cols: 14, span: 6, badgeColor: '#ef4444' },
-      { id: 'fz-lat-der', name: 'ALA LATERAL ESTE', tag: 'VISIÓN ANGULAR', zoneType: 'numbered', capacity: 48, level: 'Nivel 2 · Parter y Laterales', levelStyle: 'palcos', sector: 'east', curve: 16, rotate: 0, offsetX: 0, offsetY: 0, price: 90, start: 229, end: 276, cols: 8, span: 3, badgeColor: '#10b981' },
-      { id: 'fz-econ',    name: 'EXPLANADA GENERAL (DE PIE)', tag: 'ADMISIÓN GENERAL · CUPOS', zoneType: 'general', capacity: 1500, level: 'Nivel 3 · Explanada General', levelStyle: 'mezzanine', sector: 'south', curve: 24, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 0, end: 0, cols: 30, span: 12, badgeColor: '#06b6d4' }
+      { id: 'fz-1', name: 'FAN ZONE 1 (IZQ.)', tag: 'FRENTE AL ESCENARIO', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Fan Zone VIP', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 180, start: 1, end: 48, cols: 12, span: 6, badgeColor: '#3b82f6' },
+      { id: 'fz-2', name: 'FAN ZONE 2 (DER.)', tag: 'FRENTE AL ESCENARIO', zoneType: 'numbered', capacity: 48, level: 'Nivel 1 · Fan Zone VIP', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 180, start: 49, end: 96, cols: 12, span: 6, badgeColor: '#ec4899' },
+      { id: 'fz-parter-a', name: 'PARTER VIP OESTE', tag: 'BUTACAS NUMERADAS', zoneType: 'numbered', capacity: 60, level: 'Nivel 2 · Parter', levelStyle: 'palcos', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 120, start: 97, end: 156, cols: 12, span: 6, badgeColor: '#ef4444' },
+      { id: 'fz-parter-b', name: 'PARTER VIP ESTE', tag: 'BUTACAS NUMERADAS', zoneType: 'numbered', capacity: 60, level: 'Nivel 2 · Parter', levelStyle: 'palcos', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 120, start: 157, end: 216, cols: 12, span: 6, badgeColor: '#f97316' },
+      { id: 'fz-lat-izq', name: 'TRIBUNA LATERAL OESTE', tag: 'VISIÓN ANGULAR', zoneType: 'numbered', capacity: 80, level: 'Tribunas Laterales', levelStyle: 'palcos', sector: 'west', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 90, start: 217, end: 296, cols: 20, span: 3, badgeColor: '#10b981' },
+      { id: 'fz-lat-der', name: 'TRIBUNA LATERAL ESTE', tag: 'VISIÓN ANGULAR', zoneType: 'numbered', capacity: 80, level: 'Tribunas Laterales', levelStyle: 'palcos', sector: 'east', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 90, start: 297, end: 376, cols: 20, span: 3, badgeColor: '#10b981' },
+      { id: 'fz-econ',    name: 'EXPLANADA GENERAL (DE PIE)', tag: 'ADMISIÓN GENERAL · CUPOS', zoneType: 'general', capacity: 2500, level: 'Nivel 3 · Explanada General', levelStyle: 'mezzanine', sector: 'south', curve: 22, rotate: 0, offsetX: 0, offsetY: 0, price: 65, start: 0, end: 0, cols: 30, span: 12, badgeColor: '#06b6d4' }
     ]
   },
 
-  // 6. Congreso / Auditorio en Abanico Cóncavo
+  // 6. Congreso / Auditorio (Diseño Rectangular por Bloques — Butacas Directas)
   auditorium: {
     venueLayout: 'congress',
-    scaleMode: 'auto',
+    scaleMode: 'direct',
     stageLabel: 'PODIO Y PANTALLA PANORÁMICA',
     stagePosition: 'top',
-    stageShape: 'arch',
+    stageShape: 'rect',
     stadiumStageMode: 'north-end',
     zones: [
-      { id: 'au-dir', name: 'DIRECTIVOS Y PONENTES', tag: 'ARCO FRONTAL · FILAS 1-4', zoneType: 'numbered', capacity: 72, level: 'Nivel 1 · Zona Frontal', levelStyle: 'platea', sector: 'field', curve: 20, rotate: 0, offsetX: 0, offsetY: 0, price: 0, start: 1, end: 72, cols: 18, span: 12, badgeColor: '#1e3a8a' },
-      { id: 'au-inv', name: 'DELEGADOS E INVITADOS', tag: 'ARCO GENERAL · FILAS 5-12', zoneType: 'numbered', capacity: 168, level: 'Nivel 2 · Anfiteatro', levelStyle: 'mezzanine', sector: 'south', curve: 26, rotate: 0, offsetX: 0, offsetY: 0, price: 50, start: 73, end: 240, cols: 28, span: 12, badgeColor: '#0f766e' }
+      { id: 'au-dir', name: 'DIRECTIVOS Y PONENTES', tag: 'ZONA FRONTAL · FILAS 1-4', zoneType: 'numbered', capacity: 72, level: 'Nivel 1 · Zona Frontal', levelStyle: 'platea', sector: 'field', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 0, start: 1, end: 72, cols: 18, span: 12, badgeColor: '#1e3a8a' },
+      { id: 'au-inv', name: 'DELEGADOS E INVITADOS', tag: 'SALA GENERAL · FILAS 5-12', zoneType: 'numbered', capacity: 168, level: 'Nivel 2 · Sala General', levelStyle: 'mezzanine', sector: 'south', curve: 0, rotate: 0, offsetX: 0, offsetY: 0, price: 50, start: 73, end: 240, cols: 28, span: 12, badgeColor: '#0f766e' }
     ]
   }
 };
@@ -156,7 +164,7 @@ export const DEFAULT_EVENT_CONFIG = {
   subtitle: 'SISTEMA DE GESTIÓN Y RESERVA DE BUTACAS',
   mapHeading: 'DISTRIBUCIÓN DE BUTACAS',
   venueLayout: 'stadium',
-  scaleMode: 'auto',
+  scaleMode: 'macro',
   stageLabel: 'ESCENARIO PRINCIPAL',
   stagePosition: 'top',
   stageShape: 'arch',
@@ -249,18 +257,20 @@ export const state = {
   activeDrilldownZoneId: null
 };
 
+/**
+ * Regla de Navegación:
+ * - Teatros, Salas Sinfónicas y Auditorios ('theater', 'orchestra_hall', 'congress') -> Siempre vista rectangular directa de butacas.
+ * - Estadios, Coliseos, Conciertos y recintos masivos -> Navegación Jerárquica con Drill-Down (a menos que se fuerce 'direct').
+ */
 export function isMacroDrilldownActive() {
-  const mode = state.eventConfig.scaleMode || 'auto';
-  if (mode === 'macro') return true;
-  if (mode === 'direct') return false;
-
-  // En modo automático, activa Drill-Down cuando hay zonas GA o > 900 localidades numeradas
-  let numberedCount = 0;
-  for (const z of (state.eventConfig.zones || [])) {
-    if (z.zoneType === 'general') return true;
-    numberedCount += Math.max(0, Number(z.end) - Number(z.start) + 1);
+  const layout = state.eventConfig.venueLayout || 'stadium';
+  if (isTheaterOrAuditoriumLayout(layout)) {
+    return false;
   }
-  return numberedCount > 900;
+
+  const mode = state.eventConfig.scaleMode || 'auto';
+  if (mode === 'direct') return false;
+  return true; // 'macro' o 'auto' en estadios, coliseos y conciertos activa la navegación jerárquica
 }
 
 export function getSeatPrice(seatNum) {

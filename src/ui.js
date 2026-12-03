@@ -2,6 +2,7 @@ import { createIcons, icons } from 'lucide';
 import {
   state,
   isMacroDrilldownActive,
+  isTheaterOrAuditoriumLayout,
   calculateTotalAmount,
   deleteIntegrantAndSeats,
   logoutUser
@@ -12,7 +13,6 @@ import {
   getZoneAvailabilityStats,
   toggleSeatTemporaryHold,
   setGeneralAdmissionHold,
-  releaseAllMyHolds,
   getMyActiveCartSummary
 } from './holds.js';
 
@@ -98,15 +98,19 @@ export function applyStagePosition() {
   const venueLayout = state.eventConfig.venueLayout || 'stadium';
   if (!wrapper || !stageBanner) return;
 
-  if (venueLayout !== 'grid') {
+  // En Teatro, Sala Sinfónica, Auditorio y Cuadrícula mostramos el banner rectangular del escenario
+  if (venueLayout === 'stadium') {
     stageBanner.classList.add('hidden');
     wrapper.className = 'flex flex-col gap-4';
     return;
   }
 
   stageBanner.classList.remove('hidden');
-  wrapper.className = 'flex gap-4 items-center flex-col';
-  stageBanner.className = `stage-style-${state.eventConfig.theme?.stageStyle || 'modern'} rounded-xl w-full max-w-3xl mx-auto py-3.5 px-6 text-center`;
+  const pos = state.eventConfig.stagePosition || 'top';
+  wrapper.className = pos === 'bottom'
+    ? 'flex gap-4 items-center flex-col-reverse'
+    : 'flex gap-4 items-center flex-col';
+  stageBanner.className = `stage-style-${state.eventConfig.theme?.stageStyle || 'modern'} rounded-xl w-full max-w-4xl mx-auto py-3.5 px-6 text-center shadow-xs`;
 }
 
 export function getEffectiveStaffMode() {
@@ -343,7 +347,7 @@ export function updateHoldCartBarUI() {
 }
 
 // ============================================================================
-// MOTOR VECTORIAL SVG DE ROMPECABEZAS POLAR + MODO MACRO DRILL-DOWN
+// MOTOR VECTORIAL SVG (ESTADIOS/COLISEOS/CONCIERTOS) + RECTANGULAR (TEATROS/AUDITORIOS)
 // ============================================================================
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -399,7 +403,7 @@ async function handleSeatClickInteraction(seatNum, zone, status, rawSeatInfo, is
     return;
   }
 
-  // Modo Vista Pública: Retención Temporal Atómica de 10 minutos
+  // Vista Pública: Retención Temporal Atómica de 10 minutos
   try {
     const res = await toggleSeatTemporaryHold(seatNum, zone);
     if (res.action === 'held') {
@@ -427,7 +431,6 @@ function getSeatVisualColors(seatNum, rawSeatInfo, { isStaff, isDark }) {
     } else if (!isStaff && rawSeatInfo.status === 'asignado') {
       status = 'disponible';
     } else if (rawSeatInfo.status === 'held') {
-      // Retención expirada -> vuelve a estar disponible
       status = 'disponible';
     } else {
       status = rawSeatInfo.status || 'disponible';
@@ -521,9 +524,6 @@ function openSectorDrilldown(zone) {
   renderAllGrids();
 }
 
-/**
- * Renderiza una cuña curva polar en modo Directo (con asientos) o Macro (bloque interactivo con ocupación)
- */
 function renderPolarWedgePiece(svg, zone, geom, ctx) {
   const { cx, cy, rxIn, ryIn, rxOut, ryOut, startDeg, endDeg, radialDir = 'outward' } = geom;
   const { searchTerm, statusFilter, isStaff, isDark, macroMode } = ctx;
@@ -578,13 +578,12 @@ function renderPolarWedgePiece(svg, zone, geom, ctx) {
   titleEl.textContent = `${zone.name} · S/ ${zone.price}`;
   group.appendChild(titleEl);
 
-  // MODO MACRO / ADMISIÓN GENERAL: Dibuja tarjeta informativa dentro de la cuña en vez de miles de círculos
   if (renderAsMacroBlock) {
     const stats = getZoneAvailabilityStats(zone);
     const centerPos = polarEllipsePoint(cx, cy, (rxIn + bandRxIn) / 2, (ryIn + bandRyIn) / 2, midDeg);
     const pctAvail = stats.capacity > 0 ? Math.round((stats.available / stats.capacity) * 100) : 0;
 
-    const pillW = 138;
+    const pillW = 142;
     const pillH = 44;
     const pillG = createSvgEl('g', {
       transform: `translate(${(centerPos.x - pillW / 2).toFixed(1)}, ${(centerPos.y - pillH / 2).toFixed(1)})`
@@ -592,7 +591,7 @@ function renderPolarWedgePiece(svg, zone, geom, ctx) {
 
     pillG.appendChild(createSvgEl('rect', {
       width: pillW, height: pillH, rx: '9',
-      fill: isDark ? 'rgba(15,23,42,0.9)' : 'rgba(248,250,252,0.95)',
+      fill: isDark ? 'rgba(15,23,42,0.92)' : 'rgba(248,250,252,0.96)',
       stroke: badgeColor,
       'stroke-width': '1.5'
     }));
@@ -625,7 +624,6 @@ function renderPolarWedgePiece(svg, zone, geom, ctx) {
       group.addEventListener('click', () => openSectorDrilldown(zone));
     }
   } else {
-    // MODO DIRECTO: Dibuja todas las butacas curvas dentro de la cuña
     const totalSeats = Math.max(1, Number(zone.end) - Number(zone.start) + 1);
     const cols = Math.max(2, Number(zone.cols || 12));
     const rows = Math.ceil(totalSeats / cols);
@@ -727,9 +725,6 @@ function renderPolarWedgePiece(svg, zone, geom, ctx) {
   svg.appendChild(group);
 }
 
-/**
- * Renderiza un bloque rectangular redondeado en SVG (Cancha / Drill-Down de Sector)
- */
 function renderRectBlockInSvg(svg, zone, box, ctx) {
   const { x, y, w, h, forceDetailed = false } = box;
   const { searchTerm, statusFilter, isStaff, isDark, macroMode } = ctx;
@@ -769,7 +764,6 @@ function renderRectBlockInSvg(svg, zone, box, ctx) {
     const stats = getZoneAvailabilityStats(zone);
     const pctAvail = stats.capacity > 0 ? Math.round((stats.available / stats.capacity) * 100) : 0;
 
-    // Barra de progreso de ocupación
     const barW = Math.max(40, w - 36);
     group.appendChild(createSvgEl('rect', {
       x: x + 18, y: y + h / 2 - 4, width: barW, height: 8, rx: '4',
@@ -930,8 +924,93 @@ function renderStageInSvg(svg, box, isDark) {
 }
 
 /**
- * Panel Interactivo para Zonas de Admisión General (Stock / Cupos sin numeración)
+ * Renderiza una tarjeta rectangular de zona con sus butacas individuales visibles (para Teatro, Sala Sinfónica y Auditorio)
  */
+function renderRectangularZoneCard(zone, ctx) {
+  const { searchTerm, statusFilter, isStaff, isDark } = ctx;
+  const badgeColor = zone.badgeColor || '#1e3a8a';
+
+  const card = document.createElement('div');
+  card.className = `rounded-xl p-3.5 border-2 flex flex-col justify-between gap-2.5 shadow-2xs ${
+    isDark ? 'bg-slate-900/90 border-slate-700' : 'bg-white border-slate-200'
+  }`;
+  card.style.borderTopColor = badgeColor;
+  card.style.borderTopWidth = '4px';
+
+  const header = document.createElement('div');
+  header.className = 'flex items-center justify-between gap-2 pb-1.5 border-b border-slate-300/40';
+  header.innerHTML = `
+    <div class="min-w-0">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="text-xs font-extrabold tracking-tight">${zone.name}</span>
+        ${zone.tag ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded text-white" style="background:${badgeColor}">${zone.tag}</span>` : ''}
+      </div>
+    </div>
+    <span class="text-xs font-extrabold shrink-0 px-2 py-0.5 rounded-md ${isDark ? 'bg-slate-800 text-slate-100' : 'bg-slate-100 text-slate-900'}">
+      S/ ${Number(zone.price || 0).toFixed(2)}
+    </span>
+  `;
+  card.appendChild(header);
+
+  if (zone.zoneType === 'general') {
+    const stats = getZoneAvailabilityStats(zone);
+    const box = document.createElement('div');
+    box.className = 'py-5 text-center text-xs font-bold opacity-80';
+    box.innerText = `Admisión General · ${stats.available.toLocaleString('es-PE')} cupos disponibles`;
+    card.appendChild(box);
+    return card;
+  }
+
+  const gridWrapper = document.createElement('div');
+  gridWrapper.className = 'overflow-x-auto pb-1';
+
+  const grid = document.createElement('div');
+  grid.className = 'dynamic-seat-grid mx-auto';
+  grid.style.setProperty('--zone-cols', Math.max(2, Number(zone.cols || 12)));
+
+  for (let i = Number(zone.start); i <= Number(zone.end); i++) {
+    const rawSeatInfo = state.seatsData[i];
+    const vis = getSeatVisualColors(i, rawSeatInfo, { isStaff, isDark });
+    if (statusFilter !== 'all' && vis.status !== statusFilter) continue;
+
+    let opacity = '1';
+    if (searchTerm) {
+      const matchNum = i.toString().includes(searchTerm);
+      const matchOwner = isStaff && vis.seatOwner.includes(searchTerm);
+      opacity = (matchNum || matchOwner) ? '1' : '0.18';
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerText = i;
+    btn.style.opacity = opacity;
+    btn.title = (isStaff && rawSeatInfo?.clientName)
+      ? `Butaca #${i} (${zone.name} - S/ ${zone.price}) | ${vis.status.toUpperCase()}: ${rawSeatInfo.clientName}`
+      : `Butaca #${i} | ${zone.name} (S/ ${zone.price})`;
+
+    let statusClass = 'seat-available';
+    if (isStaff && state.highlightedIntegrantSeats.has(i)) {
+      statusClass = 'seat-highlighted';
+    } else if (isStaff && state.operatorSelectedSeats.has(i)) {
+      statusClass = 'seat-selected';
+    } else if (vis.status === 'held') {
+      statusClass = 'seat-highlighted';
+    } else if (vis.status === 'reservado') {
+      statusClass = 'seat-reserved';
+    } else if (vis.status === 'asignado') {
+      statusClass = 'seat-assigned';
+    }
+
+    btn.className = `seat-btn ${statusClass}`;
+    btn.addEventListener('click', () => handleSeatClickInteraction(i, zone, vis.status, rawSeatInfo, isStaff));
+    grid.appendChild(btn);
+  }
+
+  gridWrapper.appendChild(grid);
+  card.appendChild(gridWrapper);
+  return card;
+}
+
 function renderGeneralAdmissionPanel() {
   const panel = document.getElementById('general-admission-panel');
   if (!panel) return;
@@ -1079,6 +1158,7 @@ export function renderAllGrids() {
   const isStaff = getEffectiveStaffMode();
   const isDark = state.eventConfig.theme?.mode === 'dark';
   const venueLayout = state.eventConfig.venueLayout || 'stadium';
+  const isTheaterOrAud = isTheaterOrAuditoriumLayout(venueLayout);
   const macroMode = isMacroDrilldownActive();
 
   const drillNavBar = document.getElementById('drilldown-nav-bar');
@@ -1087,8 +1167,70 @@ export function renderAllGrids() {
 
   board.innerHTML = '';
 
+  const ctx = { searchTerm, statusFilter, isStaff, isDark, macroMode };
+  const visibleZones = (state.eventConfig.zones || []).filter(z => zoneFilter === 'ALL' || z.id === zoneFilter);
+
   // =========================================================================
-  // NIVEL 2 DE NAVEGACIÓN JERÁRQUICA (DRILL-DOWN DENTRO DE UN SECTOR MASIVO)
+  // 1. TEATROS, SALAS SINFÓNICAS Y AUDITORIOS: DISEÑO RECTANGULAR POR ZONAS
+  //    (Conserva todas las butacas individuales visibles por bloques y niveles)
+  // =========================================================================
+  if (isTheaterOrAud) {
+    state.activeDrilldownZoneId = null;
+    drillNavBar?.classList.add('hidden');
+    drillNavBar?.classList.remove('flex');
+
+    const levelsMap = new Map();
+    visibleZones.forEach(z => {
+      const lvl = z.level || 'Nivel 1 · Sala Principal';
+      if (!levelsMap.has(lvl)) levelsMap.set(lvl, []);
+      levelsMap.get(lvl).push(z);
+    });
+
+    const stack = document.createElement('div');
+    stack.className = 'space-y-4 max-w-6xl mx-auto';
+
+    levelsMap.forEach((zonesInLevel, levelTitle) => {
+      const levelBlock = document.createElement('div');
+      levelBlock.className = `rounded-2xl p-3.5 border ${
+        isDark ? 'bg-slate-950/50 border-slate-800' : 'bg-slate-50/90 border-slate-200/90'
+      } space-y-2.5`;
+
+      const lvlHeader = document.createElement('div');
+      lvlHeader.className = 'text-[11px] font-extrabold uppercase tracking-wider opacity-70 px-1';
+      lvlHeader.innerText = levelTitle;
+      levelBlock.appendChild(lvlHeader);
+
+      const gridRow = document.createElement('div');
+      const colsClass = zonesInLevel.length === 1
+        ? 'grid-cols-1'
+        : zonesInLevel.length === 2
+          ? 'grid-cols-1 lg:grid-cols-2'
+          : 'grid-cols-1 lg:grid-cols-12';
+      gridRow.className = `grid ${colsClass} gap-3 items-start`;
+
+      zonesInLevel.forEach(z => {
+        const card = renderRectangularZoneCard(z, ctx);
+        if (zonesInLevel.length >= 3) {
+          const span = Math.min(12, Math.max(3, Number(z.span || 4)));
+          card.classList.add(`lg:col-span-${span}`);
+        }
+        gridRow.appendChild(card);
+      });
+
+      levelBlock.appendChild(gridRow);
+      stack.appendChild(levelBlock);
+    });
+
+    board.appendChild(stack);
+    renderGeneralAdmissionPanel();
+    renderPriceLevelsSummary();
+    updateHoldCartBarUI();
+    refreshIcons();
+    return;
+  }
+
+  // =========================================================================
+  // 2. NIVEL 2 DRILL-DOWN (DENTRO DE UN SECTOR DE ESTADIO / COLISEO / CONCIERTO)
   // =========================================================================
   if (state.activeDrilldownZoneId) {
     const targetZone = (state.eventConfig.zones || []).find(z => z.id === state.activeDrilldownZoneId);
@@ -1110,7 +1252,6 @@ export function renderAllGrids() {
         class: 'venue-svg-canvas max-w-6xl mx-auto'
       });
 
-      // Indicador direccional hacia el escenario
       svg.appendChild(createSvgEl('rect', {
         x: 330, y: 14, width: 500, height: 32, rx: '16',
         fill: isDark ? '#1e293b' : '#e2e8f0'
@@ -1140,15 +1281,11 @@ export function renderAllGrids() {
     }
   }
 
-  // Ocultar barra Drill-Down en la vista general
   drillNavBar?.classList.add('hidden');
   drillNavBar?.classList.remove('flex');
 
-  const ctx = { searchTerm, statusFilter, isStaff, isDark, macroMode };
-  const visibleZones = (state.eventConfig.zones || []).filter(z => zoneFilter === 'ALL' || z.id === zoneFilter);
-
   // =========================================================================
-  // 1. ESTADIO / COLISEO 360°: ARO POLAR DE CUÑAS CURVAS ENCAJADAS
+  // 3. ESTADIOS, COLISEOS Y CONCIERTOS: ARO POLAR + NAVEGACIÓN JERÁRQUICA
   // =========================================================================
   if (venueLayout === 'stadium') {
     const svg = createSvgEl('svg', {
@@ -1260,112 +1397,13 @@ export function renderAllGrids() {
   }
 
   // =========================================================================
-  // 2. GRAN TEATRO / ÓPERA / ORCHESTRA HALL / CONGRESO: HERRADURA POLAR ENCAJADA
-  // =========================================================================
-  if (['theater', 'orchestra_hall', 'congress'].includes(venueLayout)) {
-    const levelsMap = new Map();
-    visibleZones.forEach(z => {
-      const lvl = z.level || 'Nivel 1 · Principal';
-      if (!levelsMap.has(lvl)) levelsMap.set(lvl, []);
-      levelsMap.get(lvl).push(z);
-    });
-
-    const levelEntries = Array.from(levelsMap.entries());
-    const totalLevels = Math.max(1, levelEntries.length);
-    const svgHeight = Math.max(660, 340 + totalLevels * 145);
-
-    const svg = createSvgEl('svg', {
-      viewBox: `0 0 1160 ${svgHeight}`,
-      class: 'venue-svg-canvas max-w-6xl mx-auto'
-    });
-
-    const cx = 580;
-    const cy = 125;
-
-    renderStageInSvg(svg, { x: cx - 220, y: 26, w: 440, h: 72, pill: true }, isDark);
-
-    const startArcDeg = 18;
-    const endArcDeg = 162;
-    const baseRxIn = 185;
-    const baseRyIn = 105;
-    const ringStepRx = 105;
-    const ringStepRy = 115;
-
-    levelEntries.forEach(([levelName, zonesInLevel], lvlIdx) => {
-      const rxIn = baseRxIn + lvlIdx * ringStepRx;
-      const ryIn = baseRyIn + lvlIdx * ringStepRy;
-      const rxOut = rxIn + ringStepRx - 8;
-      const ryOut = ryIn + ringStepRy - 8;
-
-      const totalSpan = endArcDeg - startArcDeg;
-      const gapDeg = zonesInLevel.length > 1 ? 2.4 : 0;
-
-      const totalSeatsInLevel = zonesInLevel.reduce((acc, z) => {
-        const weightVal = z.zoneType === 'general' ? 120 : Math.max(1, Number(z.end) - Number(z.start) + 1);
-        return acc + weightVal;
-      }, 0);
-      let cursorDeg = startArcDeg;
-
-      zonesInLevel.forEach((z) => {
-        const zSeats = z.zoneType === 'general' ? 120 : Math.max(1, Number(z.end) - Number(z.start) + 1);
-        const weight = zSeats / totalSeatsInLevel;
-        const zSpan = (totalSpan - gapDeg * (zonesInLevel.length - 1)) * weight;
-        const sDeg = cursorDeg;
-        const eDeg = sDeg + zSpan;
-        cursorDeg = eDeg + gapDeg;
-
-        renderPolarWedgePiece(svg, z, {
-          cx, cy,
-          rxIn, ryIn,
-          rxOut, ryOut,
-          startDeg: sDeg,
-          endDeg: eDeg,
-          radialDir: 'outward'
-        }, ctx);
-      });
-    });
-
-    board.appendChild(svg);
-    renderGeneralAdmissionPanel();
-    renderPriceLevelsSummary();
-    updateHoldCartBarUI();
-    refreshIcons();
-    return;
-  }
-
-  // =========================================================================
-  // 3. MODO CUADRÍCULA LIBRE
+  // 4. MODO CUADRÍCULA LIBRE
   // =========================================================================
   const freeGrid = document.createElement('div');
   freeGrid.className = 'grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch';
   visibleZones.forEach(z => {
-    const card = document.createElement('div');
-    card.className = `lg:col-span-4 rounded-xl p-3 border ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-300'}`;
-    card.innerHTML = `<div class="rounded-lg px-2 py-1 mb-2 text-center text-white text-xs font-bold" style="background:${z.badgeColor || '#1e3a8a'}">${z.name} · S/ ${z.price}</div>`;
-
-    if (z.zoneType === 'general') {
-      const stats = getZoneAvailabilityStats(z);
-      card.innerHTML += `<div class="py-6 text-center text-xs font-bold opacity-80">Admisión General · ${stats.available.toLocaleString('es-PE')} cupos disponibles</div>`;
-      freeGrid.appendChild(card);
-      return;
-    }
-
-    const grid = document.createElement('div');
-    grid.className = 'dynamic-seat-grid';
-    grid.style.setProperty('--zone-cols', Number(z.cols || 12));
-
-    for (let i = Number(z.start); i <= Number(z.end); i++) {
-      const rawSeatInfo = state.seatsData[i];
-      const vis = getSeatVisualColors(i, rawSeatInfo, { isStaff, isDark });
-      if (statusFilter !== 'all' && vis.status !== statusFilter) continue;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.innerText = i;
-      btn.className = `seat-btn ${vis.status === 'reservado' ? 'seat-reserved' : vis.status === 'asignado' ? 'seat-assigned' : vis.status === 'held' ? 'seat-highlighted' : 'seat-available'}`;
-      btn.addEventListener('click', () => handleSeatClickInteraction(i, z, vis.status, rawSeatInfo, isStaff));
-      grid.appendChild(btn);
-    }
-    card.appendChild(grid);
+    const card = renderRectangularZoneCard(z, ctx);
+    card.classList.add('lg:col-span-4');
     freeGrid.appendChild(card);
   });
   board.appendChild(freeGrid);
