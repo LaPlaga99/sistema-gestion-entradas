@@ -13,7 +13,7 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--brand-bg-page);
   color: var(--brand-text-primary);
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .corp-surface {
@@ -25,12 +25,59 @@ body {
   background-color: var(--brand-accent);
   color: var(--brand-accent-text);
 }
-
 .brand-btn-primary:hover {
   filter: brightness(1.08);
 }
 
-/* Grilla dinámica de butacas (columnas controladas por variable --zone-cols) */
+.nav-tab-active {
+  background-color: var(--brand-accent);
+  color: var(--brand-accent-text) !important;
+  opacity: 1 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+
+/* Estilos de escenario */
+.stage-style-modern {
+  background-color: var(--brand-accent);
+  color: var(--brand-accent-text);
+  box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.18);
+}
+.stage-style-curtain {
+  background-color: var(--brand-bg-surface);
+  color: var(--brand-text-primary);
+  border: 2px solid var(--brand-accent);
+}
+.stage-style-minimal {
+  background-color: rgba(148, 163, 184, 0.15);
+  color: var(--brand-text-primary);
+  border: 1px dashed rgba(148, 163, 184, 0.6);
+}
+
+/* Filas curvas para Congresos y Anfiteatros */
+.curved-rows-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 4px;
+}
+
+.curved-seat-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  transform: translateY(var(--row-arc-y, 0px)) rotate(var(--row-arc-rot, 0deg));
+  transition: transform 0.2s ease;
+}
+
+.curved-seat-row .seat-btn {
+  width: 28px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+/* Cuadrícula estándar de butacas */
 .dynamic-seat-grid {
   display: grid;
   grid-template-columns: repeat(var(--zone-cols, 12), minmax(0, 1fr));
@@ -38,39 +85,50 @@ body {
 }
 
 .seat-btn {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  min-height: 21px;
-  font-size: 9.5px;
-  font-weight: 600;
   border-radius: var(--seat-radius);
+  font-size: 9px;
+  font-weight: 700;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
   cursor: pointer;
   user-select: none;
-  touch-action: manipulation;
+  line-height: 1;
+}
+.seat-btn:hover {
+  transform: scale(1.16);
+  z-index: 15;
 }
 
-.seat-btn:hover:not(.cursor-not-allowed) {
-  transform: scale(1.14);
-  z-index: 10;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
-}
-
-/* Estados de butacas en paleta corporativa tenue */
+/* Estados de butaca en Tema Claro */
 .seat-available {
   background-color: #ffffff;
-  color: #334155;
+  color: #1e293b;
   border: 1px solid #cbd5e1;
+}
+.seat-available:hover {
+  border-color: var(--brand-accent);
+  background-color: #eff6ff;
+}
+
+/* Estados de butaca en Tema Oscuro */
+[data-theme-mode="dark"] .seat-available {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border: 1px solid #475569;
+}
+[data-theme-mode="dark"] .seat-available:hover {
+  background-color: #334155;
+  border-color: #38bdf8;
 }
 
 .seat-selected {
   background-color: #4f46e5 !important;
   color: #ffffff !important;
-  border: 1px solid #3730a3 !important;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+  border: 1px solid #312e81 !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.35);
 }
 
 .seat-assigned {
@@ -83,53 +141,63 @@ body {
   background-color: #e2e8f0 !important;
   color: #94a3b8 !important;
   border: 1px solid #cbd5e1 !important;
-  text-decoration: line-through;
+}
+[data-theme-mode="dark"] .seat-reserved {
+  background-color: #0f172a !important;
+  color: #475569 !important;
+  border: 1px solid #1e293b !important;
 }
 
 .seat-highlighted {
   background-color: #f59e0b !important;
   color: #0f172a !important;
-  font-weight: 800;
   border: 2px solid #b45309 !important;
-  transform: scale(1.15);
-  z-index: 15;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+  transform: scale(1.12);
+  z-index: 10;
 }
 
-/* Estilos de escenario */
-.stage-style-modern {
-  background: linear-gradient(135deg, var(--brand-accent) 0%, color-mix(in srgb, var(--brand-accent) 75%, #0f172a) 100%);
-  color: var(--brand-accent-text);
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+/* Estadio Ovalado 360 */
+.stadium-oval-shell {
+  border-radius: 56px;
+  position: relative;
+}
+@media (min-width: 1024px) {
+  .stadium-oval-shell {
+    border-radius: 140px;
+  }
 }
 
-.stage-style-curtain {
-  background: #1e293b;
-  color: #f8fafc;
-  border-bottom: 4px solid var(--brand-accent);
+.stadium-pitch-oval {
+  border-radius: 40px;
+}
+@media (min-width: 1024px) {
+  .stadium-pitch-oval {
+    border-radius: 9999px;
+  }
 }
 
-.stage-style-minimal {
-  background: transparent;
-  color: var(--brand-text-primary);
-  border: 2px dashed #94a3b8;
+/* Tarjetas arrastrables en modo edición de mapa */
+.zone-draggable {
+  touch-action: none;
+  cursor: grab;
+  transition: box-shadow 0.15s ease, outline 0.15s ease;
+}
+.zone-draggable:active {
+  cursor: grabbing;
+}
+.zone-drag-active {
+  outline: 2px dashed var(--brand-accent);
+  outline-offset: 3px;
 }
 
-/* Transiciones SPA */
-@keyframes viewFadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.spa-view {
-  animation: viewFadeIn 0.2s ease-out forwards;
-}
-
-.nav-tab-active {
-  background-color: color-mix(in srgb, var(--brand-accent) 12%, transparent);
-  color: var(--brand-accent);
-  border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
-}
-
-#full-map-container {
-  touch-action: pan-x pan-y pinch-zoom;
+@media (max-width: 640px) {
+  .seat-btn {
+    font-size: 7.5px;
+    height: 20px;
+  }
+  .curved-seat-row .seat-btn {
+    width: 21px;
+    height: 20px;
+  }
 }
