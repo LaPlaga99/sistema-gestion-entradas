@@ -1,450 +1,426 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<html lang="es" class="h-full">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#020617">
+  <meta name="theme-color" content="#1e3a8a">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" type="image/svg+xml" href="/sistema-gestion-entradas/icon.svg">
   <link rel="apple-touch-icon" href="/sistema-gestion-entradas/icon.svg">
-  <title>Distribución de Butacas - Sistema Multi-Evento</title>
+  <title>Gestión de Eventos y Butacas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="h-full flex flex-col font-sans antialiased bg-slate-950 text-slate-100 pb-20 sm:pb-8">
+<body class="h-full flex flex-col antialiased pb-20 sm:pb-8">
 
-  <!-- ENCABEZADO GLOBAL CON NAVEGACIÓN POR PESTAÑAS -->
-  <header id="app-header" class="bg-slate-900/95 border-b border-amber-600/40 sticky top-0 z-30 shadow-xl backdrop-blur-md">
+  <!-- ENCABEZADO CORPORATIVO -->
+  <header id="app-header" class="corp-surface border-b border-slate-200/80 sticky top-0 z-30 shadow-xs backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-3">
       <a href="#/evento" class="flex items-center space-x-3 group">
-        <div id="header-logo-wrapper" class="bg-amber-500/20 border border-amber-500/50 p-2 rounded-xl text-amber-400 group-hover:scale-105 transition overflow-hidden flex items-center justify-center w-10 h-10">
-          <i id="header-default-icon" data-lucide="music" class="w-6 h-6"></i>
+        <div id="header-logo-wrapper" class="brand-btn-primary p-2 rounded-xl group-hover:opacity-95 transition overflow-hidden flex items-center justify-center w-10 h-10 shadow-xs">
+          <i id="header-default-icon" data-lucide="building-2" class="w-5 h-5"></i>
           <img id="header-custom-logo" src="" alt="Logo Evento" class="w-full h-full object-contain hidden">
         </div>
         <div>
-          <h1 id="header-event-title" class="text-lg sm:text-xl font-black text-amber-300 font-cinzel tracking-wider uppercase leading-none">Sinfónica de Chiclayo</h1>
-          <p class="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5">
+          <h1 id="header-event-title" class="text-base sm:text-lg font-extrabold tracking-tight leading-none">Auditorio Corporativo & Eventos</h1>
+          <p class="text-[11px] opacity-70 mt-1 flex items-center gap-1.5 font-medium">
             <span id="sync-status-indicator" class="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span id="sync-status-text">Cargando estado...</span>
+            <span id="sync-status-text">Conectando...</span>
           </p>
         </div>
       </a>
 
-      <!-- PESTAÑAS DE NAVEGACIÓN (SEGÚN ROL) -->
-      <nav id="desktop-role-nav" class="hidden md:flex items-center gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-slate-800"></nav>
+      <!-- PESTAÑAS DE NAVEGACIÓN POR ROL -->
+      <nav id="desktop-role-nav" class="hidden md:flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80"></nav>
 
       <!-- ACCIONES DERECHA -->
       <div class="flex items-center gap-2">
-        <div id="preview-mode-badge" class="hidden items-center gap-1.5 bg-sky-950/80 border border-sky-500/50 text-sky-300 text-xs px-2.5 py-1.5 rounded-lg">
+        <div id="preview-mode-badge" class="hidden items-center gap-1.5 bg-sky-50 border border-sky-200 text-sky-800 text-xs px-2.5 py-1.5 rounded-lg font-medium">
           <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-          <span>Vista Previa Pública</span>
-          <button id="btn-exit-preview" class="ml-1 underline font-bold hover:text-white">Volver</button>
+          <span>Vista Pública</span>
+          <button id="btn-exit-preview" class="ml-1 underline font-bold hover:text-sky-950">Volver</button>
         </div>
         <div id="auth-buttons-container" class="flex items-center gap-2"></div>
       </div>
     </div>
   </header>
 
-  <!-- CONTENEDOR PRINCIPAL DE VISTAS SPA -->
+  <!-- CONTENEDOR PRINCIPAL -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-    <!-- VISTA 1: PANTALLA DEDICADA DE INICIO DE SESIÓN (#/acceso) -->
+    <!-- VISTA 1: ACCESO STAFF (#/acceso) -->
     <section id="view-login" class="spa-view hidden min-h-[70vh] flex items-center justify-center">
-      <div class="bg-slate-900/95 border border-amber-500/40 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-6">
+      <div class="corp-surface border border-slate-200 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-lg space-y-6">
         <div class="flex items-center justify-between">
-          <a href="#/evento" class="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-300 transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Volver al mapa del evento
+          <a href="#/evento" class="inline-flex items-center gap-1.5 text-xs opacity-70 hover:opacity-100 transition font-medium">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Volver al plano
           </a>
-          <span class="text-[10px] uppercase tracking-widest text-amber-400/80 font-bold">Portal Staff</span>
+          <span class="text-[10px] uppercase tracking-widest opacity-60 font-bold">Acceso Corporativo</span>
         </div>
 
         <div class="text-center space-y-1">
-          <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center mx-auto mb-3">
+          <div class="w-12 h-12 rounded-2xl brand-btn-primary flex items-center justify-center mx-auto mb-3 shadow-sm">
             <i data-lucide="shield-check" class="w-6 h-6"></i>
           </div>
-          <h2 class="text-2xl font-black text-amber-300 font-cinzel">Acceso Autorizado</h2>
-          <p class="text-xs text-slate-400">Ingresa con tu cuenta de Taquilla o Administración</p>
+          <h2 class="text-xl font-extrabold">Iniciar Sesión</h2>
+          <p class="text-xs opacity-70">Ingresa con tus credenciales de administración o taquilla</p>
         </div>
 
         <form id="login-form" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Correo Electrónico</label>
-            <input type="email" id="admin-email" required placeholder="admin@evento.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-xs font-semibold mb-1">Correo Electrónico</label>
+            <input type="email" id="admin-email" required placeholder="usuario@empresa.com" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Contraseña</label>
-            <input type="password" id="admin-password" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-xs font-semibold mb-1">Contraseña</label>
+            <input type="password" id="admin-password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
-          <div id="login-error" class="text-rose-400 text-xs hidden text-center font-medium bg-rose-950/40 border border-rose-800/50 py-2 px-3 rounded-lg"></div>
-          <button type="submit" id="btn-submit-login" class="w-full bg-amber-600 hover:bg-amber-500 text-slate-950 font-black py-3 rounded-xl text-sm transition-all shadow-lg font-cinzel">
-            Ingresar al Panel
+          <div id="login-error" class="text-rose-700 text-xs hidden text-center font-medium bg-rose-50 border border-rose-200 py-2 px-3 rounded-lg"></div>
+          <button type="submit" id="btn-submit-login" class="w-full brand-btn-primary font-bold py-3 rounded-xl text-sm transition shadow-sm">
+            Ingresar al Sistema
           </button>
         </form>
       </div>
     </section>
 
-    <!-- VISTA 2: EVENTO PÚBLICO Y TAQUILLA OPERATIVA (#/evento y #/taquilla) -->
+    <!-- VISTA 2: PLANO Y TAQUILLA (#/evento y #/taquilla) -->
     <section id="view-main" class="spa-view space-y-6">
-      <!-- KPIS (SOLO STAFF EN MODO OPERATIVO) -->
+      <!-- KPIS EJECUTIVOS -->
       <section id="kpi-section" class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 hidden">
-        <div class="bg-slate-900/90 border border-amber-600/30 p-3 sm:p-4 rounded-xl shadow-sm">
-          <div class="text-xs font-semibold text-slate-400 flex items-center justify-between">Total Asientos<i data-lucide="grid" class="w-4 h-4 text-amber-500/60"></i></div>
-          <div class="text-xl sm:text-2xl font-bold text-white mt-1" id="kpi-total">792</div>
+        <div class="corp-surface border border-slate-200/90 p-4 rounded-xl shadow-2xs">
+          <div class="text-xs font-semibold opacity-65 flex items-center justify-between">Capacidad Total<i data-lucide="grid" class="w-4 h-4 opacity-50"></i></div>
+          <div class="text-2xl font-extrabold mt-1" id="kpi-total">0</div>
         </div>
-        <div class="bg-slate-900/90 border border-amber-600/30 p-3 sm:p-4 rounded-xl shadow-sm">
-          <div class="text-xs font-semibold text-slate-400 flex items-center justify-between">Disponibles<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i></div>
-          <div class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1" id="kpi-available">792</div>
-          <div class="text-[10px] text-sky-400 mt-0.5" id="kpi-assigned-sub">0 asignados pendientes</div>
+        <div class="corp-surface border border-slate-200/90 p-4 rounded-xl shadow-2xs">
+          <div class="text-xs font-semibold opacity-65 flex items-center justify-between">Disponibles<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i></div>
+          <div class="text-2xl font-extrabold text-emerald-600 mt-1" id="kpi-available">0</div>
+          <div class="text-[11px] text-sky-700 font-medium mt-0.5" id="kpi-assigned-sub">0 asignados pendientes</div>
         </div>
-        <div class="bg-slate-900/90 border border-amber-600/30 p-3 sm:p-4 rounded-xl shadow-sm">
-          <div class="text-xs font-semibold text-slate-400 flex items-center justify-between">Reservados (Pagados)<i data-lucide="clock" class="w-4 h-4 text-amber-400"></i></div>
-          <div class="text-xl sm:text-2xl font-bold text-amber-400 mt-1" id="kpi-reserved">0</div>
-          <div class="text-[10px] text-amber-500/80 mt-0.5" id="kpi-reserved-val">S/ 0 recaudados</div>
+        <div class="corp-surface border border-slate-200/90 p-4 rounded-xl shadow-2xs">
+          <div class="text-xs font-semibold opacity-65 flex items-center justify-between">Reservados / Pagados<i data-lucide="ticket" class="w-4 h-4 text-blue-600"></i></div>
+          <div class="text-2xl font-extrabold text-blue-700 mt-1" id="kpi-reserved">0</div>
+          <div class="text-[11px] opacity-70 font-medium mt-0.5" id="kpi-reserved-val">S/ 0 recaudados</div>
         </div>
-        <div class="bg-slate-900/90 border border-amber-600/30 p-3 sm:p-4 rounded-xl shadow-sm">
-          <div class="text-xs font-semibold text-slate-400 flex items-center justify-between">Proyección Total<i data-lucide="trending-up" class="w-4 h-4 text-purple-400"></i></div>
-          <div class="text-xl sm:text-2xl font-bold text-amber-300 font-cinzel mt-1" id="kpi-potential">S/ 20,410</div>
+        <div class="corp-surface border border-slate-200/90 p-4 rounded-xl shadow-2xs">
+          <div class="text-xs font-semibold opacity-65 flex items-center justify-between">Proyección Total<i data-lucide="trending-up" class="w-4 h-4 text-indigo-600"></i></div>
+          <div class="text-2xl font-extrabold mt-1" id="kpi-potential">S/ 0</div>
         </div>
       </section>
 
-      <!-- PANEL OPERATIVO DE INTEGRANTES (SOLO STAFF EN MODO OPERATIVO) -->
-      <section id="operator-integrants-section" class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-4 hidden shadow-2xl">
-        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
-          <div class="flex items-center gap-2 text-amber-300 font-bold text-sm font-cinzel">
-            <i data-lucide="users" class="w-5 h-5 text-amber-400"></i>
-            <span>Taquilla: Asignación de Butacas e Integrantes</span>
+      <!-- PANEL OPERATIVO DE TAQUILLA -->
+      <section id="operator-integrants-section" class="corp-surface border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 hidden shadow-xs">
+        <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-200/80 pb-3">
+          <div class="flex items-center gap-2 font-bold text-sm">
+            <i data-lucide="users" class="w-4 h-4 text-blue-700"></i>
+            <span>Gestión de Asistentes y Asignación de Butacas</span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <button id="btn-export-integrants" class="bg-slate-800 hover:bg-slate-700 text-amber-200 text-xs font-bold px-3 py-2 rounded-lg border border-slate-700 transition flex items-center gap-1.5">
-              <i data-lucide="download" class="w-4 h-4"></i> CSV
+            <button id="btn-export-integrants" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 transition flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar CSV
             </button>
-            <button id="btn-download-pdf-report" class="bg-amber-700 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-2 rounded-lg border border-amber-500 transition flex items-center gap-1.5 shadow-md">
-              <i data-lucide="file-text" class="w-4 h-4"></i> Reporte PDF
+            <button id="btn-download-pdf-report" class="brand-btn-primary font-semibold text-xs px-3 py-2 rounded-lg transition flex items-center gap-1.5 shadow-2xs">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Reporte PDF
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-950/80 p-3 rounded-xl border border-amber-600/30">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-slate-50/90 p-3.5 rounded-xl border border-slate-200">
           <div class="md:col-span-3">
-            <label class="block text-xs font-semibold text-amber-200 mb-1">Nombre del Integrante</label>
-            <input type="text" id="op-integrant-name" placeholder="Ej. Ana Torres" class="w-full bg-slate-900 border border-slate-700 text-xs rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Asistente</label>
+            <input type="text" id="op-integrant-name" placeholder="Ej. Ana Torres" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
           <div class="md:col-span-2">
-            <label class="block text-xs font-semibold text-amber-200 mb-1">DNI / Contacto</label>
-            <input type="text" id="op-integrant-dni" placeholder="DNI o Teléfono" class="w-full bg-slate-900 border border-slate-700 text-xs rounded-lg px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">DNI / Teléfono</label>
+            <input type="text" id="op-integrant-dni" placeholder="Documento o contacto" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
           </div>
           <div class="md:col-span-2">
-            <label class="block text-xs font-semibold text-amber-200 mb-1">Estado del Asiento</label>
-            <select id="op-seat-status" class="w-full bg-slate-900 border border-slate-700 text-xs rounded-lg px-2.5 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+            <select id="op-seat-status" class="w-full bg-white border border-slate-300 text-xs rounded-lg px-2.5 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
               <option value="asignado">Asignado (Pendiente)</option>
               <option value="reservado">Reservado (Pagado)</option>
             </select>
           </div>
           <div class="md:col-span-3">
-            <label class="block text-xs font-semibold text-amber-200 mb-1">Asientos Seleccionados</label>
-            <input type="text" id="op-selected-seats-display" readonly placeholder="Haz clic en el mapa" class="w-full bg-slate-900/80 border border-slate-700 text-xs rounded-lg px-3 py-2 text-amber-400 font-bold focus:outline-none">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Butacas Seleccionadas</label>
+            <input type="text" id="op-selected-seats-display" readonly placeholder="Selecciona en el mapa" class="w-full bg-slate-100 border border-slate-300 text-xs rounded-lg px-3 py-2 text-blue-800 font-bold focus:outline-none">
           </div>
           <div class="md:col-span-2 flex gap-2">
-            <button id="btn-save-integrant-assignment" class="w-full bg-amber-600 hover:bg-amber-500 text-slate-950 font-black text-xs py-2 rounded-lg transition shadow-md flex items-center justify-center gap-1 font-cinzel">
-              <i data-lucide="user-plus" class="w-4 h-4"></i> <span id="btn-save-text">Asignar</span>
+            <button id="btn-save-integrant-assignment" class="w-full brand-btn-primary font-bold text-xs py-2 rounded-lg transition shadow-2xs flex items-center justify-center gap-1">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> <span id="btn-save-text">Asignar</span>
             </button>
-            <button id="btn-cancel-edit" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-2.5 py-2 rounded-lg border border-slate-700 transition hidden">
+            <button id="btn-cancel-edit" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs px-2.5 py-2 rounded-lg border border-slate-300 transition hidden">
               Cancelar
             </button>
           </div>
         </div>
 
         <div class="space-y-2">
-          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Lista Interactiva de Integrantes:</div>
+          <div class="text-[11px] font-bold opacity-60 uppercase tracking-wider">Asistentes Registrados:</div>
           <div id="integrants-list-container" class="space-y-2 max-h-52 overflow-y-auto pr-1">
-            <p class="text-xs text-slate-500 italic">No hay integrantes registrados todavía.</p>
+            <p class="text-xs opacity-60 italic">No hay registros todavía.</p>
           </div>
         </div>
       </section>
 
-      <!-- BARRA DE BÚSQUEDA, LEYENDA, FILTROS Y DESCARGA DE MAPA -->
-      <section class="bg-slate-900/90 border border-amber-600/30 rounded-xl p-4 space-y-3">
+      <!-- BARRA DE FILTROS Y LEYENDA -->
+      <section class="corp-surface border border-slate-200 rounded-xl p-4 space-y-3 shadow-2xs">
         <div class="flex flex-wrap justify-between items-center gap-3">
           <div class="relative flex-1 min-w-[200px] max-w-sm">
-            <input type="text" id="search-input" placeholder="Buscar asiento o integrante..." 
-                   class="w-full bg-slate-950 border border-amber-600/50 text-xs sm:text-sm rounded-lg pl-9 pr-4 py-2 text-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 placeholder-slate-500">
-            <i data-lucide="search" class="w-4 h-4 text-amber-500/70 absolute left-3 top-2.5"></i>
+            <input type="text" id="search-input" placeholder="Buscar asiento o asistente..." 
+                   class="w-full bg-slate-50 border border-slate-300 text-xs sm:text-sm rounded-lg pl-9 pr-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
-            <select id="filter-zone" class="bg-slate-950 border border-slate-700 text-xs rounded-lg px-2.5 py-2 text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500"></select>
-            <select id="filter-status" class="bg-slate-950 border border-slate-700 text-xs rounded-lg px-2.5 py-2 text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500">
+            <select id="filter-zone" class="bg-slate-50 border border-slate-300 text-xs rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-600"></select>
+            <select id="filter-status" class="bg-slate-50 border border-slate-300 text-xs rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-600">
               <option value="all">Todos los estados</option>
               <option value="disponible">Solo Disponibles</option>
               <option value="asignado" class="staff-only-option hidden">Solo Asignados</option>
-              <option value="reservado">Solo Reservados</option>
+              <option value="reservado">Solo Ocupados</option>
             </select>
-            <button id="btn-download-map" class="flex items-center gap-1.5 bg-amber-950/60 hover:bg-amber-900/80 text-amber-200 text-xs font-semibold px-3 py-2 rounded-lg border border-amber-700/60 transition">
-              <i data-lucide="image" class="w-4 h-4"></i>
+            <button id="btn-download-map" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 transition">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i>
               <span>Descargar PNG</span>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-3 flex-wrap text-xs pt-2 border-t border-slate-800/80" id="legend-container">
-          <span class="text-amber-400 font-semibold uppercase tracking-wider text-[11px] font-cinzel">Leyenda:</span>
-          <div class="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-md border border-slate-700"><span class="w-3 h-3 rounded-sm bg-[#fdfbf7] border border-slate-400"></span><span class="text-slate-200">Disponible</span></div>
-          <div class="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-md border border-indigo-500/50 staff-only-legend hidden"><span class="w-3 h-3 rounded-sm bg-indigo-600"></span><span class="text-indigo-300 font-bold">Tu Selección</span></div>
-          <div class="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-md border border-sky-500/50 staff-only-legend hidden"><span class="w-3 h-3 rounded-sm bg-sky-600"></span><span class="text-sky-300 font-bold">Asignado</span></div>
-          <div class="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1 rounded-md border border-amber-500/30"><span class="w-3 h-3 rounded-sm bg-amber-500"></span><span class="text-amber-300 font-bold">Reservado / Ocupado</span></div>
+        <div class="flex items-center gap-3 flex-wrap text-xs pt-2 border-t border-slate-200/70" id="legend-container">
+          <span class="opacity-65 font-bold uppercase tracking-wider text-[11px]">Leyenda:</span>
+          <div class="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200"><span class="w-3 h-3 rounded-xs bg-white border border-slate-400"></span><span class="font-medium">Disponible</span></div>
+          <div class="flex items-center gap-1.5 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200 staff-only-legend hidden"><span class="w-3 h-3 rounded-xs bg-indigo-600"></span><span class="text-indigo-800 font-semibold">Selección Actual</span></div>
+          <div class="flex items-center gap-1.5 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200 staff-only-legend hidden"><span class="w-3 h-3 rounded-xs bg-sky-600"></span><span class="text-sky-800 font-semibold">Asignado</span></div>
+          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-300"><span class="w-3 h-3 rounded-xs bg-slate-300 border border-slate-400"></span><span class="text-slate-600 font-medium">Ocupado / Reservado</span></div>
         </div>
       </section>
 
-      <!-- PLANO DE BUTACAS (UN SOLO ESCENARIO ARRIBA) -->
-      <div id="full-map-container" class="p-4 sm:p-6 bg-slate-950 rounded-2xl border-2 border-amber-600/40 space-y-6 shadow-2xl">
-        <div class="text-center space-y-1 py-2">
-          <h2 id="map-heading-text" class="text-2xl sm:text-3xl font-black font-cinzel text-amber-300 uppercase tracking-wider">DISTRIBUCIÓN DE BUTACAS</h2>
-          <p id="map-subtitle-text" class="text-xs sm:text-sm font-cinzel text-amber-100/80 tracking-widest uppercase">CONCIERTO DE LA SINFÓNICA DE CHICLAYO</p>
+      <!-- CONTENEDOR DEL PLANO DINÁMICO -->
+      <div id="full-map-container" class="corp-surface p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-6 shadow-sm">
+        <div class="text-center space-y-1 py-1">
+          <h2 id="map-heading-text" class="text-xl sm:text-2xl font-extrabold uppercase tracking-tight">PLANO DE UBICACIONES</h2>
+          <p id="map-subtitle-text" class="text-xs opacity-65 font-semibold tracking-wider uppercase">SISTEMA DE GESTIÓN Y RESERVA DE BUTACAS</p>
         </div>
 
-        <div id="stage-banner" class="stage-style-curtain w-full max-w-3xl mx-auto py-4 rounded-xl text-center relative overflow-hidden my-2">
-          <div class="relative z-10 flex flex-col items-center justify-center">
-            <h2 id="stage-label-text" class="text-2xl font-black font-cinzel tracking-widest uppercase">ESCENARIO</h2>
-          </div>
-        </div>
-
-        <div class="space-y-8">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-3 bg-slate-900 border-2 border-amber-500/40 rounded-xl p-3 shadow-lg flex flex-col" id="container-vip-a">
-              <div class="bg-amber-950/60 border border-amber-500/40 rounded-lg p-1.5 mb-3 text-center">
-                <div id="tag-grid-vip-a" class="text-amber-300 font-black text-xs font-cinzel">COLABORACIONES</div>
-                <div id="label-grid-vip-a" class="text-amber-400 font-extrabold text-sm font-cinzel">VIP A S/30</div>
-              </div>
-              <div class="seat-grid-11 flex-1 align-content-start" id="grid-vip-a"></div>
-            </div>
-            <div class="lg:col-span-6 bg-slate-900 border-2 border-red-600/50 rounded-xl p-3 shadow-lg flex flex-col" id="container-platinum">
-              <div class="bg-red-950/80 border border-red-500/50 rounded-lg p-1.5 mb-3 text-center">
-                <div id="tag-grid-platinum" class="text-red-300 font-black text-xs font-cinzel hidden"></div>
-                <div id="label-grid-platinum" class="text-red-200 font-black text-sm font-cinzel tracking-wider">PLATINUM S/40</div>
-              </div>
-              <div class="seat-grid-14 flex-1 align-content-start" id="grid-platinum"></div>
-            </div>
-            <div class="lg:col-span-3 bg-slate-900 border-2 border-amber-500/40 rounded-xl p-3 shadow-lg flex flex-col" id="container-vip-b">
-              <div class="bg-amber-950/60 border border-amber-500/40 rounded-lg p-1.5 mb-3 text-center">
-                <div id="tag-grid-vip-b" class="text-amber-300 font-black text-xs font-cinzel">COLABORACIONES</div>
-                <div id="label-grid-vip-b" class="text-amber-400 font-extrabold text-sm font-cinzel">VIP B S/30</div>
-              </div>
-              <div class="seat-grid-11 flex-1 align-content-start" id="grid-vip-b"></div>
-            </div>
+        <!-- LAYOUT FLEXIBLE SEGÚN POSICIÓN DEL ESCENARIO (top | bottom | left | right | center) -->
+        <div id="stage-and-zones-wrapper" class="flex flex-col gap-6">
+          <div id="stage-banner" class="stage-style-modern w-full max-w-3xl mx-auto py-3.5 px-6 rounded-xl text-center">
+            <h2 id="stage-label-text" class="text-base sm:text-lg font-extrabold tracking-widest uppercase">ESCENARIO PRINCIPAL</h2>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div class="lg:col-span-3 bg-slate-900 border-2 border-amber-500/30 rounded-xl p-3 shadow-lg flex flex-col" id="container-gen-a">
-              <div class="bg-slate-950 border border-amber-500/30 rounded-lg p-1.5 mb-3 text-center">
-                <div id="tag-grid-gen-a" class="text-amber-300 font-black text-xs font-cinzel hidden"></div>
-                <div id="label-grid-gen-a" class="text-amber-200 font-black text-xs font-cinzel">GENERAL A S/20</div>
-              </div>
-              <div class="seat-grid-11 flex-1 align-content-start" id="grid-gen-a"></div>
-            </div>
-            <div class="lg:col-span-6 bg-slate-900 border-2 border-amber-500/30 rounded-xl p-3 shadow-lg flex flex-col" id="container-gen-b">
-              <div class="bg-slate-950 border border-amber-500/30 rounded-lg p-1.5 mb-3 text-center">
-                <div id="tag-grid-gen-b" class="text-amber-300 font-black text-xs font-cinzel hidden"></div>
-                <div id="label-grid-gen-b" class="text-amber-200 font-black text-sm font-cinzel">GENERAL B S/25</div>
-              </div>
-              <div class="seat-grid-14 flex-1 align-content-start" id="grid-gen-b"></div>
-            </div>
-            <div class="lg:col-span-3 bg-slate-900 border-2 border-amber-500/30 rounded-xl p-3 shadow-lg flex flex-col" id="container-gen-c">
-              <div class="bg-slate-950 border border-amber-500/30 rounded-lg p-1.5 mb-3 text-center">
-                <div id="tag-grid-gen-c" class="text-amber-300 font-black text-xs font-cinzel hidden"></div>
-                <div id="label-grid-gen-c" class="text-amber-200 font-black text-xs font-cinzel">GENERAL C S/20</div>
-              </div>
-              <div class="seat-grid-11 flex-1 align-content-start" id="grid-gen-c"></div>
-            </div>
-          </div>
+          <!-- GRILLA DINÁMICA DE 12 COLUMNAS DONDE SE RENDERIZAN TODAS LAS ZONAS DEL CLIENTE -->
+          <div id="dynamic-zones-board" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start w-full"></div>
         </div>
       </div>
     </section>
 
-    <!-- VISTA 3: CONFIGURACIÓN DEL EVENTO Y PERSONALIZACIÓN VISUAL (#/configuracion - ADMIN) -->
-    <section id="view-config" class="spa-view hidden max-w-4xl mx-auto">
-      <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 shadow-2xl space-y-5">
-        <div class="border-b border-slate-800 pb-4 flex flex-wrap justify-between items-center gap-3">
+    <!-- VISTA 3: CONSTRUCTOR DE RECINTO Y DISEÑO CORPORATIVO (#/configuracion) -->
+    <section id="view-config" class="spa-view hidden max-w-5xl mx-auto">
+      <div class="corp-surface border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h2 class="text-xl font-black text-amber-300 font-cinzel flex items-center gap-2">
-              <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i> Configuración Multi-Evento y Diseño
+            <h2 class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="layout-template" class="w-5 h-5 text-blue-700"></i> Constructor de Recinto y Marca
             </h2>
-            <p class="text-xs text-slate-400 mt-1">Personaliza los textos, apariencia visual, tarifas por zona y numeración de butacas.</p>
+            <p class="text-xs opacity-70 mt-1">Configura la identidad visual, ubicación del escenario y crea las zonas que requiera tu recinto.</p>
           </div>
-          <a href="#/taquilla" class="text-xs text-amber-300 hover:underline flex items-center gap-1">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver a Taquilla
+          <a href="#/taquilla" class="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver al Plano
           </a>
         </div>
 
-        <form id="event-config-form" class="space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form id="event-config-form" class="space-y-6">
+          <!-- DATOS DEL EVENTO Y ESCENARIO -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label class="block text-xs font-semibold text-amber-200 mb-1">Título Principal (Encabezado)</label>
-              <input type="text" id="cfg-title" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de la Organización / Evento</label>
+              <input type="text" id="cfg-title" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-amber-200 mb-1">Subtítulo del Evento</label>
-              <input type="text" id="cfg-subtitle" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Subtítulo / Descripción</label>
+              <input type="text" id="cfg-subtitle" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-amber-200 mb-1">Título del Plano</label>
-              <input type="text" id="cfg-map-heading" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Título del Plano</label>
+              <input type="text" id="cfg-map-heading" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-amber-200 mb-1">Etiqueta del Escenario</label>
-              <input type="text" id="cfg-stage-label" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Escenario / Tarima</label>
+              <input type="text" id="cfg-stage-label" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ubicación del Escenario</label>
+              <select id="cfg-stage-position" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                <option value="top">Arriba (Teatro / Auditorio Clásico)</option>
+                <option value="bottom">Abajo (Vista Invertida)</option>
+                <option value="left">Izquierda (Sala Lateral)</option>
+                <option value="right">Derecha (Sala Lateral)</option>
+                <option value="center">Centro / 360° (Coliseo / Arena)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">URL del Logotipo (Opcional)</label>
+              <input type="url" id="cfg-logo-url" placeholder="https://.../logo.png" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
             </div>
           </div>
 
-          <!-- PERSONALIZACIÓN VISUAL WHITE-LABEL -->
-          <div class="space-y-4 pt-3 border-t border-slate-800">
+          <!-- PERSONALIZACIÓN DE COLORES Y ESTILO -->
+          <div class="space-y-4 pt-4 border-t border-slate-200">
             <div class="flex items-center justify-between">
-              <div class="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
-                <i data-lucide="palette" class="w-4 h-4"></i> Identidad Visual y Apariencia (White-Label)
+              <div class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 text-slate-800">
+                <i data-lucide="palette" class="w-4 h-4 text-blue-700"></i> Paleta Corporativa y Estilo Visual
               </div>
-              <span class="text-[10px] text-slate-400">Vista previa instantánea al cambiar</span>
+              <span class="text-[11px] opacity-60">Cambios visibles al instante</span>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="theme-presets-container">
-              <button type="button" data-preset="gala-dorada" class="theme-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-left hover:border-amber-400 transition">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" data-preset="corporate-light" class="theme-preset-btn p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-left hover:border-blue-600 transition">
                 <div class="flex items-center gap-1.5 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-[#f59e0b]"></span>
-                  <span class="w-3 h-3 rounded-full bg-[#020617] border border-slate-600"></span>
-                  <span class="text-xs font-bold text-slate-100">Gala Dorada</span>
+                  <span class="w-3 h-3 rounded-full bg-[#1e3a8a]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#f1f5f9] border border-slate-400"></span>
+                  <span class="text-xs font-bold text-slate-900">Ejecutivo Azul</span>
                 </div>
-                <div class="text-[10px] text-slate-400">Sinfónica / Teatro</div>
+                <div class="text-[10px] text-slate-500">Claro / Corporativo</div>
               </button>
 
-              <button type="button" data-preset="concierto-neon" class="theme-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-left hover:border-cyan-400 transition">
+              <button type="button" data-preset="slate-sage" class="theme-preset-btn p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-left hover:border-teal-600 transition">
                 <div class="flex items-center gap-1.5 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-[#06b6d4]"></span>
-                  <span class="w-3 h-3 rounded-full bg-[#090d16] border border-slate-600"></span>
-                  <span class="text-xs font-bold text-slate-100">Concierto Neón</span>
+                  <span class="w-3 h-3 rounded-full bg-[#0f766e]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#f4f7f6] border border-slate-400"></span>
+                  <span class="text-xs font-bold text-slate-900">Salvia & Pizarra</span>
                 </div>
-                <div class="text-[10px] text-slate-400">Pop / Urbano / Show</div>
+                <div class="text-[10px] text-slate-500">Congresos / Salud</div>
               </button>
 
-              <button type="button" data-preset="corporativo-esmeralda" class="theme-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-left hover:border-emerald-400 transition">
+              <button type="button" data-preset="warm-sand" class="theme-preset-btn p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-left hover:border-stone-600 transition">
                 <div class="flex items-center gap-1.5 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-[#10b981]"></span>
-                  <span class="w-3 h-3 rounded-full bg-[#061311] border border-slate-600"></span>
-                  <span class="text-xs font-bold text-slate-100">Esmeralda</span>
+                  <span class="w-3 h-3 rounded-full bg-[#44403c]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#faf8f5] border border-slate-400"></span>
+                  <span class="text-xs font-bold text-slate-900">Arena & Grafito</span>
                 </div>
-                <div class="text-[10px] text-slate-400">Conferencias / Gala</div>
+                <div class="text-[10px] text-slate-500">Galería / Teatro</div>
               </button>
 
-              <button type="button" data-preset="teatro-carmesi" class="theme-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-left hover:border-rose-400 transition">
+              <button type="button" data-preset="midnight-pro" class="theme-preset-btn p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-left hover:border-indigo-600 transition">
                 <div class="flex items-center gap-1.5 mb-1">
-                  <span class="w-3 h-3 rounded-full bg-[#f43f5e]"></span>
-                  <span class="w-3 h-3 rounded-full bg-[#12070b] border border-slate-600"></span>
-                  <span class="text-xs font-bold text-slate-100">Teatro Carmesí</span>
+                  <span class="w-3 h-3 rounded-full bg-[#38bdf8]"></span>
+                  <span class="w-3 h-3 rounded-full bg-[#0f172a] border border-slate-400"></span>
+                  <span class="text-xs font-bold text-slate-900">Nocturno Tenue</span>
                 </div>
-                <div class="text-[10px] text-slate-400">Ópera / Drama</div>
+                <div class="text-[10px] text-slate-500">Gala / Concierto</div>
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-950/80 p-3 rounded-xl border border-slate-800">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Color Principal</label>
-                <div class="flex items-center gap-2">
-                  <input type="color" id="cfg-accent-color" value="#f59e0b" class="h-8 w-10 rounded bg-slate-900 border border-slate-700 cursor-pointer">
-                  <span id="cfg-accent-hex" class="text-xs font-mono text-slate-300">#F59E0B</span>
-                </div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Color de Marca</label>
+                <input type="color" id="cfg-accent-color" value="#1e3a8a" class="h-8 w-full rounded bg-white border border-slate-300 cursor-pointer">
               </div>
-
               <div>
-                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Forma de Butacas</label>
-                <select id="cfg-seat-shape" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500">
-                  <option value="square">Cuadrada Clásica</option>
-                  <option value="rounded">Redondeada Moderna</option>
-                  <option value="circle">Circular Auditorio</option>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Fondo de Página</label>
+                <input type="color" id="cfg-bg-page" value="#f1f5f9" class="h-8 w-full rounded bg-white border border-slate-300 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Fondo Tarjetas</label>
+                <input type="color" id="cfg-bg-surface" value="#ffffff" class="h-8 w-full rounded bg-white border border-slate-300 cursor-pointer">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Forma Butacas</label>
+                <select id="cfg-seat-shape" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900">
+                  <option value="rounded">Redondeada Sutil</option>
+                  <option value="square">Cuadrada Recta</option>
+                  <option value="circle">Circular</option>
                 </select>
               </div>
-
               <div>
-                <label class="block text-[11px] font-semibold text-slate-300 mb-1">Estilo de Escenario</label>
-                <select id="cfg-stage-style" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500">
-                  <option value="curtain">Cortina Teatral</option>
-                  <option value="neon">Borde Neón / Glow</option>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Estilo Escenario</label>
+                <select id="cfg-stage-style" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs text-slate-900">
+                  <option value="modern">Corporativo Sólido</option>
+                  <option value="curtain">Teatral Borde</option>
                   <option value="minimal">Minimalista</option>
                 </select>
               </div>
-
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-300 mb-1">URL Logotipo (Opcional)</label>
-                <input type="url" id="cfg-logo-url" placeholder="https://.../logo.png" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500">
-              </div>
             </div>
           </div>
 
-          <div class="space-y-2.5 pt-3 border-t border-slate-800">
-            <div class="text-xs font-bold text-amber-300 uppercase tracking-wider">Zonas, Tarifas y Rangos de Butacas</div>
+          <!-- CONSTRUCTOR DINÁMICO DE ZONAS (AGREGAR, EDITAR, ELIMINAR) -->
+          <div class="space-y-3 pt-4 border-t border-slate-200">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-800">Estructura de Zonas y Sectores del Plano</div>
+                <p class="text-[11px] text-slate-500">Agrega o quita sectores, define el ancho en pantalla y cuántas butacas van por fila.</p>
+              </div>
+              <button type="button" id="btn-add-zone" class="brand-btn-primary text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-2xs">
+                <i data-lucide="plus" class="w-4 h-4"></i> Agregar Nueva Zona
+              </button>
+            </div>
+
             <div id="cfg-zones-container" class="space-y-2.5"></div>
           </div>
 
-          <div class="flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-slate-800">
-            <button type="button" id="btn-restore-default-config" class="text-xs text-slate-400 hover:text-amber-300 underline">Restaurar valores por defecto</button>
-            <button type="submit" id="btn-save-config" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-black rounded-xl shadow-lg transition font-cinzel">
-              Guardar Cambios en Firebase
+          <div class="flex flex-wrap justify-between items-center gap-3 pt-4 border-t border-slate-200">
+            <button type="button" id="btn-restore-default-config" class="text-xs text-slate-500 hover:text-slate-800 underline font-medium">Restaurar plantilla base</button>
+            <button type="submit" id="btn-save-config" class="px-6 py-2.5 brand-btn-primary text-xs font-bold rounded-xl shadow-sm transition">
+              Guardar Estructura y Diseño
             </button>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- VISTA 4: RESPALDOS Y SISTEMA (#/sistema - EXCLUSIVO ADMIN) -->
+    <!-- VISTA 4: SISTEMA Y RESPALDOS (#/sistema) -->
     <section id="view-system" class="spa-view hidden max-w-4xl mx-auto space-y-6">
-      <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 shadow-2xl space-y-6">
-        <div class="border-b border-slate-800 pb-4 flex flex-wrap justify-between items-center gap-3">
+      <div class="corp-surface border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h2 class="text-xl font-black text-amber-300 font-cinzel flex items-center gap-2">
-              <i data-lucide="database" class="w-5 h-5 text-amber-400"></i> Respaldos y Mantenimiento del Sistema
+            <h2 class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="database" class="w-5 h-5 text-blue-700"></i> Respaldos y Administración del Sistema
             </h2>
-            <p class="text-xs text-slate-400 mt-1">Exporta copias de seguridad completas, restaura estados anteriores o reinicia la sala.</p>
+            <p class="text-xs opacity-70 mt-1">Exporta copias de seguridad, restaura eventos anteriores o reinicia la ocupación.</p>
           </div>
-          <a href="#/taquilla" class="text-xs text-amber-300 hover:underline flex items-center gap-1">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver a Taquilla
+          <a href="#/taquilla" class="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver al Plano
           </a>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-slate-950/90 border border-emerald-700/50 rounded-xl p-4 flex flex-col justify-between space-y-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between space-y-4">
             <div class="space-y-1.5">
-              <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
                 <i data-lucide="database-backup" class="w-5 h-5"></i>
               </div>
-              <h3 class="font-bold text-sm text-emerald-300">Exportar Backup JSON</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">Descarga una copia exacta de todas las butacas, integrantes y tarifas actuales.</p>
+              <h3 class="font-bold text-sm text-slate-900">Exportar Backup JSON</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Descarga una copia completa de la estructura del recinto, tarifas y asistentes.</p>
             </div>
-            <button id="btn-system-backup" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black text-xs rounded-lg transition">
+            <button id="btn-system-backup" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-lg transition">
               Descargar Respaldo
             </button>
           </div>
 
-          <div class="bg-slate-950/90 border border-amber-700/50 rounded-xl p-4 flex flex-col justify-between space-y-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between space-y-4">
             <div class="space-y-1.5">
-              <div class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
                 <i data-lucide="upload" class="w-5 h-5"></i>
               </div>
-              <h3 class="font-bold text-sm text-amber-300">Restaurar desde JSON</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">Carga un archivo de respaldo previo para recuperar el estado exacto del evento.</p>
+              <h3 class="font-bold text-sm text-slate-900">Restaurar desde JSON</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Recupera un evento completo cargando un archivo de respaldo guardado.</p>
             </div>
-            <button id="btn-system-restore" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-black text-xs rounded-lg transition">
+            <button id="btn-system-restore" class="w-full py-2.5 brand-btn-primary font-bold text-xs rounded-lg transition">
               Seleccionar Archivo
             </button>
           </div>
 
-          <div class="bg-slate-950/90 border border-rose-800/60 rounded-xl p-4 flex flex-col justify-between space-y-4">
+          <div class="bg-slate-50 border border-rose-200 rounded-xl p-4 flex flex-col justify-between space-y-4">
             <div class="space-y-1.5">
-              <div class="w-9 h-9 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center">
+              <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
                 <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
               </div>
-              <h3 class="font-bold text-sm text-rose-300">Reiniciar Sala Completa</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">Libera todas las butacas y elimina todos los integrantes para iniciar un nuevo evento.</p>
+              <h3 class="font-bold text-sm text-rose-900">Reiniciar Ocupación</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Libera todas las butacas y limpia la lista de asistentes para una nueva fecha.</p>
             </div>
             <button id="btn-system-reset" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-lg transition">
-              Reiniciar Todo
+              Reiniciar Sala
             </button>
           </div>
         </div>
@@ -453,26 +429,26 @@
 
   </main>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR PARA MÓVILES / PWA (SOLO STAFF) -->
-  <nav id="mobile-role-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 border-t border-amber-600/40 backdrop-blur-md z-40 hidden justify-around items-center py-2 px-2"></nav>
+  <!-- BARRA MÓVIL -->
+  <nav id="mobile-role-nav" class="md:hidden fixed bottom-0 inset-x-0 corp-surface border-t border-slate-200 z-40 hidden justify-around items-center py-2 px-2 shadow-lg"></nav>
 
-  <!-- TOASTS Y MODAL DE CONFIRMACIÓN -->
+  <!-- TOASTS Y MODAL -->
   <div id="toast-container" class="fixed bottom-16 md:bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <div id="confirm-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center z-50 p-4 hidden">
-    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-sm w-full shadow-2xl text-slate-100 space-y-4">
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 hidden">
+    <div class="corp-surface border border-slate-200 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
       <div class="flex items-start gap-3">
-        <div class="bg-rose-500/15 border border-rose-500/40 p-2.5 rounded-xl text-rose-400 shrink-0">
+        <div class="bg-rose-100 p-2.5 rounded-xl text-rose-600 shrink-0">
           <i data-lucide="alert-triangle" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 id="confirm-modal-title" class="text-base font-bold text-white font-cinzel">Confirmar Acción</h3>
-          <p id="confirm-modal-message" class="text-xs text-slate-300 mt-1 leading-relaxed">¿Estás seguro de continuar?</p>
+          <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">Confirmar Acción</h3>
+          <p id="confirm-modal-message" class="text-xs text-slate-600 mt-1 leading-relaxed">¿Estás seguro de continuar?</p>
         </div>
       </div>
-      <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-800">
-        <button id="confirm-modal-cancel" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-lg transition">Cancelar</button>
-        <button id="confirm-modal-accept" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg shadow-lg transition">Confirmar</button>
+      <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-200">
+        <button id="confirm-modal-cancel" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">Cancelar</button>
+        <button id="confirm-modal-accept" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-lg transition">Confirmar</button>
       </div>
     </div>
   </div>

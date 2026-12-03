@@ -15,28 +15,30 @@ const firebaseConfig = {
 };
 
 export const DEFAULT_EVENT_CONFIG = {
-  title: 'Sinfónica de Chiclayo',
-  subtitle: 'CONCIERTO DE LA SINFÓNICA DE CHICLAYO',
-  mapHeading: 'DISTRIBUCIÓN DE BUTACAS',
-  stageLabel: 'ESCENARIO',
+  title: 'Auditorio Corporativo & Eventos',
+  subtitle: 'SISTEMA DE GESTIÓN Y RESERVA DE BUTACAS',
+  mapHeading: 'PLANO DE UBICACIONES',
+  stageLabel: 'ESCENARIO PRINCIPAL',
+  stagePosition: 'top', // 'top' | 'bottom' | 'left' | 'right' | 'center'
   logoUrl: '',
   theme: {
-    preset: 'gala-dorada',
-    accentColor: '#f59e0b',
-    accentLight: '#fcd34d',
-    bgSurface: '#0f172a',
-    bgPage: '#020617',
-    seatShape: 'square',     // 'square' | 'rounded' | 'circle'
-    stageStyle: 'curtain'    // 'curtain' | 'neon' | 'minimal'
+    preset: 'corporate-light',
+    accentColor: '#1e3a8a',    // Azul marino corporativo
+    accentText: '#ffffff',
+    bgPage: '#f1f5f9',         // Gris perla tenue
+    bgSurface: '#ffffff',      // Blanco limpio
+    textPrimary: '#0f172a',
+    seatShape: 'rounded',      // 'square' | 'rounded' | 'circle'
+    stageStyle: 'modern'       // 'modern' | 'curtain' | 'minimal'
   },
-  zones: {
-    'grid-platinum': { name: 'PLATINUM', tag: '', price: 40, start: 1, end: 168, containerId: 'container-platinum' },
-    'grid-vip-a': { name: 'VIP A', tag: 'COLABORACIONES', price: 30, start: 169, end: 300, containerId: 'container-vip-a' },
-    'grid-vip-b': { name: 'VIP B', tag: 'COLABORACIONES', price: 30, start: 301, end: 432, containerId: 'container-vip-b' },
-    'grid-gen-a': { name: 'GENERAL A', tag: '', price: 20, start: 433, end: 542, containerId: 'container-gen-a' },
-    'grid-gen-b': { name: 'GENERAL B', tag: '', price: 25, start: 543, end: 682, containerId: 'container-gen-b' },
-    'grid-gen-c': { name: 'GENERAL C', tag: '', price: 20, start: 683, end: 792, containerId: 'container-gen-c' }
-  }
+  zones: [
+    { id: 'z-vip-a', name: 'VIP A', tag: 'PREFERENCIAL', price: 30, start: 169, end: 300, cols: 11, span: 3, badgeColor: '#0284c7' },
+    { id: 'z-plat',  name: 'PLATINUM', tag: 'ZONA CENTRAL', price: 40, start: 1, end: 168, cols: 14, span: 6, badgeColor: '#1e3a8a' },
+    { id: 'z-vip-b', name: 'VIP B', tag: 'PREFERENCIAL', price: 30, start: 301, end: 432, cols: 11, span: 3, badgeColor: '#0284c7' },
+    { id: 'z-gen-a', name: 'GENERAL A', tag: '', price: 20, start: 433, end: 542, cols: 11, span: 3, badgeColor: '#475569' },
+    { id: 'z-gen-b', name: 'GENERAL B', tag: '', price: 25, start: 543, end: 682, cols: 14, span: 6, badgeColor: '#334155' },
+    { id: 'z-gen-c', name: 'GENERAL C', tag: '', price: 20, start: 683, end: 792, cols: 11, span: 3, badgeColor: '#475569' }
+  ]
 };
 
 const app = initializeApp(firebaseConfig);
@@ -57,20 +59,17 @@ export const state = {
 export const getMapDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'tickets', 'seating_map');
 export const getEventConfigDocRef = () => doc(db, 'artifacts', appId, 'public', 'data', 'tickets', 'event_config');
 
-export function getSeatZone(seatNum) {
-  for (const [gridId, zone] of Object.entries(state.eventConfig.zones)) {
-    if (seatNum >= zone.start && seatNum <= zone.end) return { gridId, ...zone };
+export function getSeatPrice(seatNum) {
+  const num = Number(seatNum);
+  for (const zone of (state.eventConfig.zones || [])) {
+    if (num >= zone.start && num <= zone.end) return Number(zone.price || 0);
   }
-  return null;
+  return 0;
 }
 
 export function calculateTotalAmount(seats) {
-  let total = 0;
-  (seats || []).forEach(sNum => {
-    const zone = getSeatZone(sNum);
-    if (zone) total += Number(zone.price || 0);
-  });
-  return total;
+  if (!seats || !Array.isArray(seats)) return 0;
+  return seats.reduce((sum, s) => sum + getSeatPrice(s), 0);
 }
 
 export const loginUser = (email, password) => signInWithEmailAndPassword(auth, email, password);
@@ -187,6 +186,27 @@ export function subscribeRealtimeData(callbacks) {
     }
     callbacks.onAuthChange(user);
   });
+
+  function normalizeZones(rawZones) {
+    if (Array.isArray(rawZones)) return rawZones;
+    if (rawZones && typeof rawZones === 'object') {
+      const order = ['grid-vip-a', 'grid-platinum', 'grid-vip-b', 'grid-gen-a', 'grid-gen-b', 'grid-gen-c'];
+      const spans = { 'grid-platinum': 6, 'grid-gen-b': 6 };
+      const cols = { 'grid-platinum': 14, 'grid-gen-b': 14 };
+      return order.filter(k => rawZones[k]).map(k => ({
+        id: k,
+        name: rawZones[k].name,
+        tag: rawZones[k].tag || '',
+        price: Number(rawZones[k].price || 0),
+        start: Number(rawZones[k].start || 1),
+        end: Number(rawZones[k].end || 1),
+        cols: cols[k] || 11,
+        span: spans[k] || 3,
+        badgeColor: '#1e3a8a'
+      }));
+    }
+    return DEFAULT_EVENT_CONFIG.zones;
+  }
 }
 
 export async function restoreDatabaseBackup(backupData) {

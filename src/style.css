@@ -1,155 +1,135 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: 'Inter', sans-serif;
-  --font-serif: 'Cinzel', Georgia, serif;
+:root {
+  --brand-accent: #1e3a8a;
+  --brand-accent-text: #ffffff;
+  --brand-bg-page: #f1f5f9;
+  --brand-bg-surface: #ffffff;
+  --brand-text-primary: #0f172a;
+  --seat-radius: 5px;
 }
 
-.font-cinzel { font-family: 'Cinzel', Georgia, serif; }
-.seat-grid-11 { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; }
-.seat-grid-14 { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--brand-bg-page);
+  color: var(--brand-text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
 
-@media (max-width: 640px) {
-  .seat-grid-11, .seat-grid-14 { gap: 1.5px; }
+.corp-surface {
+  background-color: var(--brand-bg-surface);
+  color: var(--brand-text-primary);
+}
+
+.brand-btn-primary {
+  background-color: var(--brand-accent);
+  color: var(--brand-accent-text);
+}
+
+.brand-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+/* Grilla dinámica de butacas (columnas controladas por variable --zone-cols) */
+.dynamic-seat-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--zone-cols, 12), minmax(0, 1fr));
+  gap: 3px;
 }
 
 .seat-btn {
-  aspect-ratio: 1;
-  font-size: 8.5px;
-  font-weight: 800;
-  font-family: 'Cinzel', Georgia, serif;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 21px;
+  font-size: 9.5px;
+  font-weight: 600;
+  border-radius: var(--seat-radius);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 2px;
-  transition: all 0.15s ease-in-out;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  cursor: pointer;
   user-select: none;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  touch-action: manipulation;
 }
 
-.seat-available { background-color: #fdfbf7; color: #1a1a1a; border: 1px solid #d4c5b9; }
-.seat-available:hover { background-color: #fff; transform: scale(1.35); z-index: 50; border-color: #eab308; }
-.seat-platinum { background-color: #7f1d1d; color: #fef08a; border: 1px solid #991b1b; }
-.seat-platinum:hover { background-color: #991b1b; transform: scale(1.35); z-index: 50; }
+.seat-btn:hover:not(.cursor-not-allowed) {
+  transform: scale(1.14);
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+/* Estados de butacas en paleta corporativa tenue */
+.seat-available {
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
 
 .seat-selected {
   background-color: #4f46e5 !important;
   color: #ffffff !important;
-  border: 2px solid #818cf8 !important;
-  transform: scale(1.15);
-  z-index: 40;
+  border: 1px solid #3730a3 !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
 }
 
 .seat-assigned {
   background-color: #0284c7 !important;
   color: #ffffff !important;
-  font-weight: 900 !important;
-  border: 1.5px solid #38bdf8 !important;
+  border: 1px solid #0369a1 !important;
 }
 
 .seat-reserved {
-  background-color: #eab308 !important;
-  color: #000000 !important;
-  font-weight: 900 !important;
-  border: 1.5px solid #fef08a !important;
+  background-color: #e2e8f0 !important;
+  color: #94a3b8 !important;
+  border: 1px solid #cbd5e1 !important;
+  text-decoration: line-through;
 }
 
 .seat-highlighted {
-  background-color: #9333ea !important;
-  color: #ffffff !important;
-  border: 2px solid #c084fc !important;
-  transform: scale(1.25);
-  z-index: 45;
-  box-shadow: 0 0 12px rgba(168, 85, 247, 0.9);
+  background-color: #f59e0b !important;
+  color: #0f172a !important;
+  font-weight: 800;
+  border: 2px solid #b45309 !important;
+  transform: scale(1.15);
+  z-index: 15;
 }
 
-.stage-curtain-gold {
-  background: linear-gradient(180deg, #111827 0%, #000000 100%);
-  border-bottom: 3px solid #eab308;
-  box-shadow: 0 10px 25px -5px rgba(234, 179, 8, 0.3);
+/* Estilos de escenario */
+.stage-style-modern {
+  background: linear-gradient(135deg, var(--brand-accent) 0%, color-mix(in srgb, var(--brand-accent) 75%, #0f172a) 100%);
+  color: var(--brand-accent-text);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
 }
 
-@keyframes slideInRight {
-  from { transform: translateX(100%); opacity: 0; }
-  to { transform: translateX(0); opacity: 1; }
-}
-.toast-enter { animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
-#full-map-container {
-  touch-action: pan-x pan-y pinch-zoom;
+.stage-style-curtain {
+  background: #1e293b;
+  color: #f8fafc;
+  border-bottom: 4px solid var(--brand-accent);
 }
 
-.seat-btn {
-  touch-action: manipulation;
+.stage-style-minimal {
+  background: transparent;
+  color: var(--brand-text-primary);
+  border: 2px dashed #94a3b8;
 }
 
-@media (max-width: 640px) {
-  .seat-btn {
-    font-size: 9.5px;
-    min-height: 22px;
-  }
-}
-
-/* Transiciones suaves de navegación SPA */
+/* Transiciones SPA */
 @keyframes viewFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .spa-view {
-  animation: viewFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: viewFadeIn 0.2s ease-out forwards;
 }
 
 .nav-tab-active {
-  background-color: rgba(245, 158, 11, 0.16);
-  color: #fcd34d;
-  border-color: rgba(245, 158, 11, 0.55);
-}
-
-:root {
-  --brand-accent: #f59e0b;
-  --brand-accent-light: #fcd34d;
-  --brand-bg-page: #020617;
-  --brand-bg-surface: #0f172a;
-  --seat-radius: 2px;
-}
-
-body {
-  background-color: var(--brand-bg-page);
+  background-color: color-mix(in srgb, var(--brand-accent) 12%, transparent);
+  color: var(--brand-accent);
+  border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
 }
 
 #full-map-container {
-  background-color: var(--brand-bg-page);
-  border-color: color-mix(in srgb, var(--brand-accent) 45%, transparent);
-}
-
-#header-event-title,
-#map-heading-text,
-#stage-label-text {
-  color: var(--brand-accent-light);
-}
-
-/* Forma dinámica de las butacas */
-.seat-btn {
-  border-radius: var(--seat-radius);
-}
-
-/* Estilos de escenario seleccionables */
-.stage-style-curtain {
-  background: linear-gradient(180deg, #111827 0%, #000000 100%);
-  border: 1px solid color-mix(in srgb, var(--brand-accent) 50%, transparent);
-  border-bottom: 3px solid var(--brand-accent);
-  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--brand-accent) 30%, transparent);
-}
-
-.stage-style-neon {
-  background: radial-gradient(circle at center, color-mix(in srgb, var(--brand-accent) 25%, #090d16) 0%, #020617 100%);
-  border: 2px solid var(--brand-accent);
-  box-shadow: 0 0 25px color-mix(in srgb, var(--brand-accent) 45%, transparent), inset 0 0 15px color-mix(in srgb, var(--brand-accent) 25%, transparent);
-}
-
-.stage-style-minimal {
-  background-color: var(--brand-bg-surface);
-  border: 1px dashed color-mix(in srgb, var(--brand-accent) 60%, transparent);
-  box-shadow: none;
+  touch-action: pan-x pan-y pinch-zoom;
 }
