@@ -1,8 +1,8 @@
-name: Desplegar Vite en GitHub Pages
+name: Desplegar en GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +20,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -28,12 +29,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: 'npm'
 
       - name: Instalar dependencias
-        run: npm install
+        run: npm ci
 
       - name: Compilar proyecto con Vite
         run: npm run build
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
 
       - name: Preparar artefacto para Pages
         uses: actions/upload-pages-artifact@v4
