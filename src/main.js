@@ -67,18 +67,18 @@ function cancelEditingIntegrant() {
 }
 
 function splitFieldIntoSubzones(count) {
-  const nonFieldZones = draftZones.filter(z => !['field', 'field_top', 'field_bottom'].includes(z.sector));
-  const existingFieldZones = draftZones.filter(z => ['field', 'field_top', 'field_bottom'].includes(z.sector));
+  const nonFieldZones = draftZones.filter(z => ['north', 'east', 'south', 'west'].includes(z.sector));
+  const existingFieldZones = draftZones.filter(z => !['north', 'east', 'south', 'west'].includes(z.sector));
 
-  let startSeat = 421;
-  let totalFieldSeats = 360;
-  let basePrice = 160;
+  let startSeat = 541;
+  let totalFieldSeats = 216;
+  let basePrice = 180;
 
   if (existingFieldZones.length > 0) {
     startSeat = Math.min(...existingFieldZones.map(z => Number(z.start)));
     const endSeat = Math.max(...existingFieldZones.map(z => Number(z.end)));
-    totalFieldSeats = Math.max(count * 30, endSeat - startSeat + 1);
-    basePrice = Number(existingFieldZones[0].price || 160);
+    totalFieldSeats = Math.max(count * 24, endSeat - startSeat + 1);
+    basePrice = Number(existingFieldZones[0].price || 180);
   } else if (nonFieldZones.length > 0) {
     startSeat = Math.max(...nonFieldZones.map(z => Number(z.end))) + 1;
   }
@@ -104,7 +104,7 @@ function splitFieldIntoSubzones(count) {
       price: Math.max(20, basePrice - Math.floor(i / 2) * 20),
       start: zStart,
       end: zEnd,
-      cols: 10,
+      cols: 9,
       span: 6,
       badgeColor: colors[i % colors.length]
     });
@@ -129,10 +129,10 @@ function renderZoneBuilderRows() {
         <input type="text" data-field="name" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold text-slate-900" value="${z.name}">
       </div>
       <div class="col-span-6 sm:col-span-2">
-        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Nivel y Estilo</label>
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Nivel / Anillo</label>
         <div class="flex gap-1">
-          <input type="text" data-field="level" placeholder="Nivel 1 · Platea" class="w-3/5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-800" value="${z.level || 'Nivel 1 · Principal'}">
-          <select data-field="levelStyle" class="w-2/5 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900" title="Color de Nivel">
+          <input type="text" data-field="level" placeholder="Nivel 1" class="w-3/5 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-800" value="${z.level || 'Nivel 1 · Principal'}">
+          <select data-field="levelStyle" class="w-2/5 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900">
             <option value="platea" ${(z.levelStyle || 'platea') === 'platea' ? 'selected' : ''}>Platea</option>
             <option value="palcos" ${z.levelStyle === 'palcos' ? 'selected' : ''}>Palcos</option>
             <option value="mezzanine" ${z.levelStyle === 'mezzanine' ? 'selected' : ''}>Mezz.</option>
@@ -141,42 +141,22 @@ function renderZoneBuilderRows() {
         </div>
       </div>
       <div class="col-span-6 sm:col-span-2">
-        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Sector / Ancho</label>
-        <div class="flex gap-1">
-          <select data-field="sector" class="w-1/2 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900" title="Ubicación">
-            <option value="north" ${z.sector === 'north' ? 'selected' : ''}>Norte</option>
-            <option value="south" ${z.sector === 'south' ? 'selected' : ''}>Sur</option>
-            <option value="west" ${z.sector === 'west' ? 'selected' : ''}>Occid.</option>
-            <option value="east" ${z.sector === 'east' ? 'selected' : ''}>Oriente</option>
-            <option value="field" ${(z.sector || 'field') === 'field' ? 'selected' : ''}>Centro</option>
-          </select>
-          <select data-field="span" class="w-1/2 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900" title="Ancho">
-            <option value="2" ${Number(z.span) === 2 ? 'selected' : ''}>16%</option>
-            <option value="3" ${Number(z.span) === 3 ? 'selected' : ''}>25%</option>
-            <option value="4" ${Number(z.span) === 4 ? 'selected' : ''}>33%</option>
-            <option value="6" ${Number(z.span) === 6 ? 'selected' : ''}>50%</option>
-            <option value="12" ${Number(z.span) === 12 ? 'selected' : ''}>100%</option>
-          </select>
-        </div>
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Pieza del Aro</label>
+        <select data-field="sector" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-slate-900 font-semibold">
+          <option value="north" ${z.sector === 'north' ? 'selected' : ''}>Arco Norte</option>
+          <option value="east" ${z.sector === 'east' ? 'selected' : ''}>Arco Este (Oriente)</option>
+          <option value="south" ${z.sector === 'south' ? 'selected' : ''}>Arco Sur</option>
+          <option value="west" ${z.sector === 'west' ? 'selected' : ''}>Arco Oeste (Occid.)</option>
+          <option value="field" ${(z.sector || 'field') === 'field' ? 'selected' : ''}>Cancha / Interior</option>
+        </select>
       </div>
       <div class="col-span-3 sm:col-span-1">
-        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Curva / Rot.</label>
-        <div class="flex gap-1">
-          <select data-field="curve" class="w-1/2 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900" title="Curvatura">
-            <option value="0" ${Number(z.curve || 0) === 0 ? 'selected' : ''}>0</option>
-            <option value="10" ${Number(z.curve) === 10 ? 'selected' : ''}>10</option>
-            <option value="18" ${Number(z.curve) === 18 ? 'selected' : ''}>18</option>
-            <option value="26" ${Number(z.curve) === 26 ? 'selected' : ''}>26</option>
-          </select>
-          <input type="number" min="-45" max="45" data-field="rotate" title="Inclinación en grados" class="w-1/2 bg-white border border-slate-300 rounded-lg px-1 py-1.5 text-slate-900" value="${Number(z.rotate || 0)}">
-        </div>
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Color</label>
+        <input type="color" data-field="badgeColor" class="w-full h-8 rounded bg-white border border-slate-300 cursor-pointer" value="${z.badgeColor || '#1e3a8a'}">
       </div>
       <div class="col-span-3 sm:col-span-1">
-        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Color / S/</label>
-        <div class="flex gap-1">
-          <input type="color" data-field="badgeColor" class="w-7 h-8 rounded bg-white border border-slate-300 cursor-pointer shrink-0" value="${z.badgeColor || '#1e3a8a'}">
-          <input type="number" min="0" data-field="price" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 font-bold text-slate-900" value="${z.price}">
-        </div>
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Precio S/</label>
+        <input type="number" min="0" data-field="price" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 font-bold text-slate-900" value="${z.price}">
       </div>
       <div class="col-span-4 sm:col-span-1">
         <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Desde #</label>
@@ -187,8 +167,8 @@ function renderZoneBuilderRows() {
         <input type="number" min="1" data-field="end" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900" value="${z.end}">
       </div>
       <div class="col-span-4 sm:col-span-1">
-        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Cols/Fila</label>
-        <input type="number" min="2" max="40" data-field="cols" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900" value="${z.cols || 12}">
+        <label class="text-[10px] font-semibold text-slate-500 block mb-0.5">Cols/Arco</label>
+        <input type="number" min="2" max="50" data-field="cols" class="w-full bg-white border border-slate-300 rounded-lg px-1.5 py-1.5 text-slate-900" value="${z.cols || 12}">
       </div>
       <div class="col-span-12 sm:col-span-1 flex justify-end gap-1">
         <button type="button" class="btn-move-up bg-white hover:bg-slate-200 text-slate-700 border border-slate-300 p-1.5 rounded-lg" title="Subir"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
@@ -200,7 +180,7 @@ function renderZoneBuilderRows() {
     row.querySelectorAll('input, select').forEach(input => {
       input.addEventListener('input', () => {
         const field = input.dataset.field;
-        if (['price', 'start', 'end', 'cols', 'span', 'curve', 'rotate'].includes(field)) {
+        if (['price', 'start', 'end', 'cols'].includes(field)) {
           draftZones[idx][field] = Number(input.value);
         } else {
           draftZones[idx][field] = input.value;
@@ -242,7 +222,7 @@ function populateEventConfigForm() {
   document.getElementById('cfg-title').value = cfg.title || '';
   document.getElementById('cfg-subtitle').value = cfg.subtitle || '';
   document.getElementById('cfg-map-heading').value = cfg.mapHeading || '';
-  document.getElementById('cfg-venue-layout').value = cfg.venueLayout || 'theater';
+  document.getElementById('cfg-venue-layout').value = cfg.venueLayout || 'stadium';
   document.getElementById('cfg-stage-label').value = cfg.stageLabel || '';
   document.getElementById('cfg-stage-shape').value = cfg.stageShape || 'arch';
   document.getElementById('cfg-stage-position').value = cfg.stagePosition || 'top';
@@ -306,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderIntegrantsList(startEditingIntegrant);
   });
 
-  // Controles de Edición en Vivo sobre el mismo plano
+  // Controles de Edición en Vivo sobre el SVG
   const btnToggleDrag = document.getElementById('btn-toggle-drag-zones');
   const btnSaveDrag = document.getElementById('btn-save-drag-positions');
   const btnResetDrag = document.getElementById('btn-reset-drag-positions');
@@ -334,7 +314,6 @@ document.addEventListener('DOMContentLoaded', () => {
     syncDragButtonsUI();
   });
 
-  // Eventos del Inspector Flotante de Zona en Vivo
   const updateSelectedLiveZone = (updater) => {
     const z = (state.eventConfig.zones || []).find(item => item.id === state.selectedZoneIdForLiveEdit);
     if (!z) return;
@@ -373,9 +352,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     state.eventConfig.stageOffsetX = 0;
     state.eventConfig.stageOffsetY = 0;
-    applyStagePosition(state.eventConfig.stagePosition || 'top');
     renderAllGrids();
-    showToast('Posiciones centradas. Presiona "Guardar Cambios" para confirmar.', 'info');
+    showToast('Piezas encajadas en su posición original.', 'info');
   });
 
   btnSaveDrag?.addEventListener('click', async () => {
@@ -433,13 +411,13 @@ document.addEventListener('DOMContentLoaded', () => {
       level: 'Nivel 1 · Principal',
       levelStyle: 'platea',
       sector: 'field',
-      curve: 10,
+      curve: 16,
       rotate: 0,
       offsetX: 0,
       offsetY: 0,
-      price: 25,
+      price: 50,
       start: maxSeat + 1,
-      end: maxSeat + 60,
+      end: maxSeat + 48,
       cols: 12,
       span: 4,
       badgeColor: '#1e3a8a'

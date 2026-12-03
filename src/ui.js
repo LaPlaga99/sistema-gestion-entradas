@@ -59,46 +59,6 @@ export function applyVisualTheme(theme = {}, logoUrl = '') {
   }
 }
 
-export function attachDraggableElement(el, getOffset, setOffset, onSelect = null) {
-  if (!state.isZoneDragMode) return;
-
-  el.classList.add('zone-draggable', 'zone-drag-active');
-  let startX = 0;
-  let startY = 0;
-  let baseX = 0;
-  let baseY = 0;
-  let dragging = false;
-
-  el.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button.seat-btn')) return;
-    if (onSelect) onSelect();
-    dragging = true;
-    startX = e.clientX;
-    startY = e.clientY;
-    const cur = getOffset();
-    baseX = Number(cur.x || 0);
-    baseY = Number(cur.y || 0);
-    el.setPointerCapture(e.pointerId);
-    el.style.zIndex = '45';
-  });
-
-  el.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const nx = baseX + Math.round(e.clientX - startX);
-    const ny = baseY + Math.round(e.clientY - startY);
-    setOffset(nx, ny);
-    const rot = Number(el.dataset.rotate || 0);
-    el.style.transform = `translate(${nx}px, ${ny}px) rotate(${rot}deg)`;
-  });
-
-  el.addEventListener('pointerup', (e) => {
-    if (!dragging) return;
-    dragging = false;
-    el.releasePointerCapture(e.pointerId);
-    el.style.zIndex = '15';
-  });
-}
-
 export function openLiveZoneInspector(zoneId) {
   state.selectedZoneIdForLiveEdit = zoneId;
   const inspector = document.getElementById('live-zone-inspector');
@@ -114,55 +74,25 @@ export function openLiveZoneInspector(zoneId) {
   document.getElementById('insp-rotate').value = Number(zone.rotate || 0);
   document.getElementById('insp-color').value = zone.badgeColor || '#1e3a8a';
 
-  document.querySelectorAll('[data-zone-card-id]').forEach(el => {
-    el.classList.toggle('zone-inspector-selected', el.dataset.zoneCardId === zoneId);
-  });
+  renderAllGrids();
 }
 
 export function applyStagePosition(position = 'top') {
   const wrapper = document.getElementById('stage-and-zones-wrapper');
   const stageBanner = document.getElementById('stage-banner');
-  const venueLayout = state.eventConfig.venueLayout || 'theater';
-  const stageShape = state.eventConfig.stageShape || 'arch';
+  const venueLayout = state.eventConfig.venueLayout || 'stadium';
   if (!wrapper || !stageBanner) return;
 
-  if (venueLayout === 'stadium') {
+  // En los modos arquitectónicos SVG, el escenario ya forma parte integral del rompecabezas vectorial
+  if (venueLayout !== 'grid') {
     stageBanner.classList.add('hidden');
     wrapper.className = 'flex flex-col gap-4';
     return;
   }
 
   stageBanner.classList.remove('hidden');
-  wrapper.className = 'flex gap-4 items-center';
-
-  let shapeClasses = 'rounded-xl';
-  if (stageShape === 'arch') shapeClasses = 'rounded-b-[3rem] rounded-t-xl';
-  if (stageShape === 'circle-360') shapeClasses = 'rounded-full max-w-xs h-20 flex items-center justify-center';
-  if (stageShape === 'bone-360') shapeClasses = 'rounded-full max-w-md h-16 flex items-center justify-center border-x-8 border-slate-400/50';
-  if (stageShape === 't-runway') shapeClasses = 'rounded-b-[2rem] rounded-t-xl border-b-8 border-amber-400';
-
-  stageBanner.className = `stage-style-${state.eventConfig.theme?.stageStyle || 'modern'} ${shapeClasses} text-center transition-shadow relative`;
-
-  if (position === 'bottom') {
-    wrapper.classList.add('flex-col-reverse');
-    stageBanner.classList.add('w-full', 'max-w-3xl', 'mx-auto', 'py-3', 'px-6');
-  } else if (position === 'left') {
-    wrapper.classList.add('flex-col', 'lg:flex-row', 'items-stretch');
-    stageBanner.classList.add('w-full', 'lg:w-32', 'shrink-0', 'flex', 'items-center', 'justify-center', 'p-3');
-  } else if (position === 'right') {
-    wrapper.classList.add('flex-col', 'lg:flex-row-reverse', 'items-stretch');
-    stageBanner.classList.add('w-full', 'lg:w-32', 'shrink-0', 'flex', 'items-center', 'justify-center', 'p-3');
-  } else if (position === 'center') {
-    wrapper.classList.add('flex-col');
-    stageBanner.classList.add('w-72', 'h-16', 'mx-auto', 'rounded-full', 'flex', 'items-center', 'justify-center', 'px-6', 'shadow-md');
-  } else {
-    wrapper.classList.add('flex-col');
-    stageBanner.classList.add('w-full', 'max-w-3xl', 'mx-auto', 'py-3.5', 'px-6');
-  }
-
-  const sx = Number(state.eventConfig.stageOffsetX || 0);
-  const sy = Number(state.eventConfig.stageOffsetY || 0);
-  stageBanner.style.transform = (sx !== 0 || sy !== 0) ? `translate(${sx}px, ${sy}px)` : '';
+  wrapper.className = 'flex gap-4 items-center flex-col';
+  stageBanner.className = `stage-style-${state.eventConfig.theme?.stageStyle || 'modern'} rounded-xl w-full max-w-3xl mx-auto py-3.5 px-6 text-center`;
 }
 
 export function getEffectiveStaffMode() {
@@ -341,8 +271,76 @@ export function updateOperatorSeatsDisplay() {
   display.value = sorted.length > 0 ? sorted.map(s => `#${s}`).join(', ') : '';
 }
 
-function createSeatButton(i, zone, { searchTerm, statusFilter, isStaff }) {
-  const rawSeatInfo = state.seatsData[i];
+// ============================================================================
+// MOTOR MATEMÁTICO DE ROMPECABEZAS VECTORIAL SVG (ARCOS POLARES Y CUÑAS)
+// ============================================================================
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function createSvgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  return el;
+}
+
+/**
+ * Convierte coordenadas polares elípticas (cx, cy, rx, ry, ángulo en grados) a punto cartesiano (x, y)
+ * 0° = Derecha (Este), 90° = Abajo (Sur), 180° = Izquierda (Oeste), -90° = Arriba (Norte)
+ */
+function polarEllipsePoint(cx, cy, rx, ry, angleDeg) {
+  const rad = (angleDeg * Math.PI) / 180;
+  return {
+    x: cx + rx * Math.cos(rad),
+    y: cy + ry * Math.sin(rad)
+  };
+}
+
+/**
+ * Genera el trazado SVG `<path d="...">` de una cuña de corona elíptica (pieza curva de estadio o teatro)
+ */
+function buildEllipticalWedgePath(cx, cy, rxIn, ryIn, rxOut, ryOut, startDeg, endDeg) {
+  const largeArc = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  const p1 = polarEllipsePoint(cx, cy, rxOut, ryOut, startDeg);
+  const p2 = polarEllipsePoint(cx, cy, rxOut, ryOut, endDeg);
+  const p3 = polarEllipsePoint(cx, cy, rxIn, ryIn, endDeg);
+  const p4 = polarEllipsePoint(cx, cy, rxIn, ryIn, startDeg);
+
+  return [
+    `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`,
+    `A ${rxOut.toFixed(1)} ${ryOut.toFixed(1)} 0 ${largeArc} 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
+    `L ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}`,
+    `A ${rxIn.toFixed(1)} ${ryIn.toFixed(1)} 0 ${largeArc} 0 ${p4.x.toFixed(1)} ${p4.y.toFixed(1)}`,
+    'Z'
+  ].join(' ');
+}
+
+function handleSeatClickInteraction(seatNum, zone, status, rawSeatInfo, isStaff) {
+  if (state.isZoneDragMode) return;
+  if (isStaff) {
+    if (status !== 'disponible' && !state.operatorSelectedSeats.has(seatNum)) {
+      const ownerLabel = rawSeatInfo?.clientName ? ` a ${rawSeatInfo.clientName}` : '';
+      showToast(`La butaca #${seatNum} ya está ${status}${ownerLabel}.`, 'warning');
+      return;
+    }
+    if (state.operatorSelectedSeats.has(seatNum)) {
+      state.operatorSelectedSeats.delete(seatNum);
+    } else {
+      state.operatorSelectedSeats.add(seatNum);
+    }
+    updateOperatorSeatsDisplay();
+    renderAllGrids();
+  } else {
+    if (status === 'reservado') {
+      showToast(`La butaca #${seatNum} (${zone.name}) ya se encuentra ocupada.`, 'warning');
+    } else {
+      showToast(`Butaca #${seatNum} (${zone.name} - S/ ${zone.price}.00) disponible.`, 'info');
+    }
+  }
+}
+
+function getSeatVisualColors(seatNum, rawSeatInfo, { isStaff, isDark }) {
   let status = 'disponible';
   let seatOwner = '';
 
@@ -355,176 +353,237 @@ function createSeatButton(i, zone, { searchTerm, statusFilter, isStaff }) {
     }
   }
 
-  if (statusFilter !== 'all' && status !== statusFilter) return null;
+  let fill = isDark ? '#1e293b' : '#ffffff';
+  let stroke = isDark ? '#64748b' : '#94a3b8';
+  let text = isDark ? '#f8fafc' : '#0f172a';
 
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.innerText = i;
-
-  if (searchTerm) {
-    const matchesSeatNum = i.toString().includes(searchTerm);
-    const matchesOwner = isStaff && seatOwner.includes(searchTerm);
-    btn.style.opacity = (matchesSeatNum || matchesOwner) ? '1' : '0.18';
-  } else {
-    btn.style.opacity = '1';
-  }
-
-  let colorClasses = 'seat-available';
-  if (isStaff && state.highlightedIntegrantSeats.has(i)) {
-    colorClasses = 'seat-highlighted';
-  } else if (isStaff && state.operatorSelectedSeats.has(i)) {
-    colorClasses = 'seat-selected';
+  if (isStaff && state.highlightedIntegrantSeats.has(seatNum)) {
+    fill = '#f59e0b';
+    stroke = '#b45309';
+    text = '#0f172a';
+  } else if (isStaff && state.operatorSelectedSeats.has(seatNum)) {
+    fill = '#4f46e5';
+    stroke = '#312e81';
+    text = '#ffffff';
   } else if (status === 'reservado') {
-    colorClasses = 'seat-reserved';
-    if (!isStaff) btn.classList.add('cursor-not-allowed');
+    fill = isDark ? '#0f172a' : '#cbd5e1';
+    stroke = isDark ? '#334155' : '#94a3b8';
+    text = isDark ? '#475569' : '#64748b';
   } else if (status === 'asignado') {
-    colorClasses = 'seat-assigned';
+    fill = '#0284c7';
+    stroke = '#0369a1';
+    text = '#ffffff';
   }
 
-  btn.title = (isStaff && rawSeatInfo?.clientName)
-    ? `Butaca #${i} (${zone.name} - S/ ${zone.price}) | ${status.toUpperCase()}: ${rawSeatInfo.clientName}`
-    : `Butaca #${i} | ${zone.name} (S/ ${zone.price}) - ${status === 'reservado' ? 'Ocupada' : 'Disponible'}`;
+  return { status, seatOwner, fill, stroke, text };
+}
 
-  btn.className = `seat-btn ${colorClasses}`;
+function attachSvgGroupDraggable(groupEl, getOffset, setOffset, onSelect = null) {
+  if (!state.isZoneDragMode) return;
+  groupEl.classList.add('svg-sector-draggable');
 
-  btn.addEventListener('click', () => {
-    if (state.isZoneDragMode) return;
-    if (isStaff) {
-      if (status !== 'disponible' && !state.operatorSelectedSeats.has(i)) {
-        const ownerLabel = rawSeatInfo?.clientName ? ` a ${rawSeatInfo.clientName}` : '';
-        showToast(`La butaca #${i} ya está ${status}${ownerLabel}.`, 'warning');
-        return;
-      }
-      if (state.operatorSelectedSeats.has(i)) {
-        state.operatorSelectedSeats.delete(i);
-      } else {
-        state.operatorSelectedSeats.add(i);
-      }
-      updateOperatorSeatsDisplay();
-      renderAllGrids();
-    } else {
-      if (status === 'reservado') {
-        showToast(`La butaca #${i} (${zone.name}) ya se encuentra ocupada.`, 'warning');
-      } else {
-        showToast(`Butaca #${i} (${zone.name} - S/ ${zone.price}.00) disponible.`, 'info');
-      }
-    }
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+  let baseX = 0;
+  let baseY = 0;
+
+  groupEl.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.svg-seat-node')) return;
+    e.stopPropagation();
+    if (onSelect) onSelect();
+    dragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    const cur = getOffset();
+    baseX = Number(cur.x || 0);
+    baseY = Number(cur.y || 0);
+    groupEl.setPointerCapture(e.pointerId);
   });
 
-  return btn;
+  groupEl.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const svg = groupEl.ownerSVGElement;
+    const scale = svg ? (svg.viewBox.baseVal.width / svg.getBoundingClientRect().width) : 1;
+    const nx = Math.round(baseX + (e.clientX - startX) * scale);
+    const ny = Math.round(baseY + (e.clientY - startY) * scale);
+    setOffset(nx, ny);
+    groupEl.setAttribute('transform', `translate(${nx}, ${ny})`);
+  });
+
+  groupEl.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    groupEl.releasePointerCapture(e.pointerId);
+  });
 }
 
 /**
- * Construye cada sector como una pieza encajada dentro de su contenedor sin desbordarse
+ * Renderiza una pieza curva polar (cuña de estadio/anfiteatro/ópera) dentro del SVG
  */
-function buildZoneCardElement(zone, {
-  searchTerm,
-  statusFilter,
-  isStaff,
-  isDark,
-  forceFullWidth = false,
-  stadiumArc = '',
-  puzzleFlush = false
-}) {
-  const spanMap = {
-    2: 'lg:col-span-2',
-    3: 'lg:col-span-3',
-    4: 'lg:col-span-4',
-    6: 'lg:col-span-6',
-    8: 'lg:col-span-8',
-    12: 'lg:col-span-12'
-  };
+function renderPolarWedgePiece(svg, zone, geom, ctx) {
+  const { cx, cy, rxIn, ryIn, rxOut, ryOut, startDeg, endDeg, radialDir = 'outward' } = geom;
+  const { searchTerm, statusFilter, isStaff, isDark } = ctx;
+  const badgeColor = zone.badgeColor || '#1e3a8a';
+  const isSelected = state.isZoneDragMode && state.selectedZoneIdForLiveEdit === zone.id;
 
-  const card = document.createElement('div');
-  card.dataset.zoneCardId = zone.id;
-  const colSpanClass = forceFullWidth ? 'w-full' : (spanMap[Number(zone.span)] || 'lg:col-span-4');
+  const group = createSvgEl('g', {
+    'data-zone-id': zone.id,
+    transform: `translate(${Number(zone.offsetX || 0)}, ${Number(zone.offsetY || 0)})`
+  });
 
-  // Bordes encajados como rompecabezas arquitectónico
-  let arcClasses = puzzleFlush ? 'rounded-xl' : 'rounded-2xl';
-  if (stadiumArc === 'north') arcClasses = 'rounded-t-[4rem] rounded-b-xl';
-  if (stadiumArc === 'south') arcClasses = 'rounded-b-[4rem] rounded-t-xl';
-  if (stadiumArc === 'west')  arcClasses = 'rounded-l-[3rem] rounded-r-xl';
-  if (stadiumArc === 'east')  arcClasses = 'rounded-r-[3rem] rounded-l-xl';
+  // 1. Pieza curva encajada (background wedge)
+  const wedgePath = buildEllipticalWedgePath(cx, cy, rxIn, ryIn, rxOut, ryOut, startDeg, endDeg);
+  const pathEl = createSvgEl('path', {
+    d: wedgePath,
+    fill: isDark ? '#1e293b' : '#ffffff',
+    stroke: isSelected ? '#f59e0b' : badgeColor,
+    'stroke-width': isSelected ? '4.5' : '2.5',
+    class: 'svg-sector-wedge'
+  });
+  group.appendChild(pathEl);
 
-  const isSelectedForEdit = state.isZoneDragMode && state.selectedZoneIdForLiveEdit === zone.id;
-  card.className = `${colSpanClass} ${arcClasses} ${isSelectedForEdit ? 'zone-inspector-selected' : ''} p-2.5 border shadow-2xs flex flex-col justify-between overflow-hidden relative ${
-    isDark ? 'bg-slate-900/90 border-slate-700' : 'bg-white border-slate-300/90'
-  }`;
+  // 2. Franja de color identificador en el borde exterior de la cuña
+  const bandRxIn = rxOut - 18;
+  const bandRyIn = ryOut - 15;
+  const headerBandPath = buildEllipticalWedgePath(cx, cy, bandRxIn, bandRyIn, rxOut, ryOut, startDeg, endDeg);
+  const headerBandEl = createSvgEl('path', {
+    d: headerBandPath,
+    fill: badgeColor,
+    opacity: '0.95'
+  });
+  group.appendChild(headerBandEl);
 
-  const ox = Number(zone.offsetX || 0);
-  const oy = Number(zone.offsetY || 0);
-  const rot = Number(zone.rotate || 0);
-  card.dataset.rotate = String(rot);
-
-  if (ox !== 0 || oy !== 0 || rot !== 0) {
-    card.style.transform = `translate(${ox}px, ${oy}px) rotate(${rot}deg)`;
-    card.style.zIndex = '15';
+  // 3. Etiqueta curvada / centrada en la franja de color de la cuña
+  const midDeg = (startDeg + endDeg) / 2;
+  const labelPos = polarEllipsePoint(cx, cy, (bandRxIn + rxOut) / 2, (bandRyIn + ryOut) / 2, midDeg);
+  let textRot = midDeg + 90;
+  // Evitar texto boca abajo en el arco inferior
+  const normDeg = ((midDeg % 360) + 360) % 360;
+  if (normDeg > 15 && normDeg < 165) {
+    textRot = midDeg - 90;
   }
 
-  const badgeColor = zone.badgeColor || '#1e3a8a';
-  const header = document.createElement('div');
-  header.className = 'rounded-lg px-2.5 py-1.5 mb-2 text-center text-white shadow-2xs flex items-center justify-center gap-1.5';
-  header.style.backgroundColor = badgeColor;
-  header.innerHTML = `
-    ${state.isZoneDragMode ? '<i data-lucide="grip-vertical" class="w-3.5 h-3.5 opacity-90 shrink-0"></i>' : ''}
-    <div class="min-w-0">
-      ${zone.tag ? `<div class="text-[9px] font-bold uppercase tracking-wider opacity-85 truncate">${zone.tag}</div>` : ''}
-      <div class="text-[11px] sm:text-xs font-extrabold tracking-wide truncate">${zone.name} · S/ ${zone.price}</div>
-    </div>
-  `;
-  card.appendChild(header);
+  const titleEl = createSvgEl('text', {
+    x: labelPos.x.toFixed(1),
+    y: (labelPos.y + 3).toFixed(1),
+    fill: '#ffffff',
+    'font-size': '10',
+    'font-weight': '800',
+    'text-anchor': 'middle',
+    transform: `rotate(${textRot.toFixed(1)}, ${labelPos.x.toFixed(1)}, ${labelPos.y.toFixed(1)})`,
+    class: 'svg-seat-label'
+  });
+  titleEl.textContent = `${zone.name} · S/ ${zone.price}`;
+  group.appendChild(titleEl);
 
-  const curveStrength = Math.min(18, Number(zone.curve || 0));
-  const cols = Number(zone.cols) || 12;
+  // 4. Distribución polar de butacas dentro de la cuña (sin salirse jamás de sus bordes)
+  const totalSeats = Math.max(1, Number(zone.end) - Number(zone.start) + 1);
+  const cols = Math.max(2, Number(zone.cols || 12));
+  const rows = Math.ceil(totalSeats / cols);
 
-  if (curveStrength > 0) {
-    const stack = document.createElement('div');
-    stack.className = 'curved-rows-stack';
+  const usableRxIn = rxIn + 12;
+  const usableRxOut = bandRxIn - 10;
+  const usableRyIn = ryIn + 10;
+  const usableRyOut = bandRyIn - 8;
 
-    const allSeats = [];
-    for (let i = Number(zone.start); i <= Number(zone.end); i++) {
-      const btn = createSeatButton(i, zone, { searchTerm, statusFilter, isStaff });
-      if (btn) allSeats.push(btn);
-    }
+  const spanDeg = endDeg - startDeg;
+  const angularMargin = Math.min(3.2, Math.abs(spanDeg) * 0.06);
+  const usableStartDeg = startDeg + angularMargin;
+  const usableEndDeg = endDeg - angularMargin;
 
-    const totalRows = Math.ceil(allSeats.length / cols);
-    const stagePos = state.eventConfig.stagePosition || 'top';
-    const concaveSign = (stadiumArc === 'north' || stagePos === 'bottom') ? 1 : -1;
+  // Calcular radio óptimo de asiento para que encajen con holgura
+  const arcLenMid = (((usableRxIn + usableRxOut) / 2) * Math.abs(usableEndDeg - usableStartDeg) * Math.PI) / 180;
+  const radialDepth = Math.max(18, usableRxOut - usableRxIn);
+  const seatRadius = Math.max(5.2, Math.min(9.5, (arcLenMid / cols) * 0.41, (radialDepth / Math.max(1, rows)) * 0.42));
 
-    for (let r = 0; r < totalRows; r++) {
-      const rowBtns = allSeats.slice(r * cols, (r + 1) * cols);
-      const rowEl = document.createElement('div');
-      rowEl.className = 'curved-seat-row';
+  let seatIdx = 0;
+  for (let r = 0; r < rows; r++) {
+    const tRow = rows === 1 ? 0.5 : r / (rows - 1);
+    const ratio = radialDir === 'inward' ? (1 - tRow) : tRow;
+    const curRx = usableRxIn + ratio * (usableRxOut - usableRxIn);
+    const curRy = usableRyIn + ratio * (usableRyOut - usableRyIn);
 
-      const mid = (rowBtns.length - 1) / 2;
-      rowBtns.forEach((btn, cIdx) => {
-        const norm = mid > 0 ? (cIdx - mid) / mid : 0;
-        const arcOffset = Math.round((norm * norm) * curveStrength * concaveSign);
-        const angle = (norm * (curveStrength * 0.6) * concaveSign).toFixed(1);
-        btn.style.transform = `translateY(${arcOffset}px) rotate(${angle}deg)`;
-        rowEl.appendChild(btn);
+    const seatsInThisRow = Math.min(cols, totalSeats - seatIdx);
+    for (let c = 0; c < seatsInThisRow; c++) {
+      const seatNum = Number(zone.start) + seatIdx;
+      seatIdx++;
+
+      const tCol = seatsInThisRow === 1 ? 0.5 : c / (seatsInThisRow - 1);
+      const curDeg = usableStartDeg + tCol * (usableEndDeg - usableStartDeg);
+      const pt = polarEllipsePoint(cx, cy, curRx, curRy, curDeg);
+
+      const rawSeatInfo = state.seatsData[seatNum];
+      const vis = getSeatVisualColors(seatNum, rawSeatInfo, { isStaff, isDark });
+      if (statusFilter !== 'all' && vis.status !== statusFilter) continue;
+
+      let opacity = '1';
+      if (searchTerm) {
+        const matchNum = seatNum.toString().includes(searchTerm);
+        const matchOwner = isStaff && vis.seatOwner.includes(searchTerm);
+        opacity = (matchNum || matchOwner) ? '1' : '0.16';
+      }
+
+      const seatG = createSvgEl('g', {
+        class: 'svg-seat-node',
+        opacity
       });
 
-      stack.appendChild(rowEl);
-    }
+      const titleTag = createSvgEl('title');
+      titleTag.textContent = (isStaff && rawSeatInfo?.clientName)
+        ? `Butaca #${seatNum} (${zone.name} - S/ ${zone.price}) | ${vis.status.toUpperCase()}: ${rawSeatInfo.clientName}`
+        : `Butaca #${seatNum} | ${zone.name} (S/ ${zone.price}) - ${vis.status === 'reservado' ? 'Ocupada' : 'Disponible'}`;
+      seatG.appendChild(titleTag);
 
-    card.appendChild(stack);
-  } else {
-    const grid = document.createElement('div');
-    grid.className = 'dynamic-seat-grid flex-1 content-start';
-    grid.style.setProperty('--zone-cols', cols);
+      if (state.eventConfig.theme?.seatShape === 'circle') {
+        seatG.appendChild(createSvgEl('circle', {
+          cx: pt.x.toFixed(1),
+          cy: pt.y.toFixed(1),
+          r: seatRadius.toFixed(1),
+          fill: vis.fill,
+          stroke: vis.stroke,
+          'stroke-width': '1.2'
+        }));
+      } else {
+        const rxCorner = state.eventConfig.theme?.seatShape === 'square' ? '1.5' : '3.5';
+        const rotSeat = curDeg + 90;
+        seatG.appendChild(createSvgEl('rect', {
+          x: (pt.x - seatRadius).toFixed(1),
+          y: (pt.y - seatRadius * 0.88).toFixed(1),
+          width: (seatRadius * 2).toFixed(1),
+          height: (seatRadius * 1.76).toFixed(1),
+          rx: rxCorner,
+          fill: vis.fill,
+          stroke: vis.stroke,
+          'stroke-width': '1.2',
+          transform: `rotate(${rotSeat.toFixed(1)}, ${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`
+        }));
+      }
 
-    const fragment = document.createDocumentFragment();
-    for (let i = Number(zone.start); i <= Number(zone.end); i++) {
-      const btn = createSeatButton(i, zone, { searchTerm, statusFilter, isStaff });
-      if (btn) fragment.appendChild(btn);
+      if (seatRadius >= 6.4) {
+        const lbl = createSvgEl('text', {
+          x: pt.x.toFixed(1),
+          y: (pt.y + 2.4).toFixed(1),
+          fill: vis.text,
+          'font-size': seatRadius >= 8 ? '7.2' : '6.2',
+          'text-anchor': 'middle',
+          class: 'svg-seat-label'
+        });
+        lbl.textContent = String(seatNum);
+        seatG.appendChild(lbl);
+      }
+
+      seatG.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleSeatClickInteraction(seatNum, zone, vis.status, rawSeatInfo, isStaff);
+      });
+
+      group.appendChild(seatG);
     }
-    grid.appendChild(fragment);
-    card.appendChild(grid);
   }
 
-  attachDraggableElement(
-    card,
+  attachSvgGroupDraggable(
+    group,
     () => ({ x: zone.offsetX || 0, y: zone.offsetY || 0 }),
     (nx, ny) => {
       zone.offsetX = nx;
@@ -532,40 +591,177 @@ function buildZoneCardElement(zone, {
     },
     () => openLiveZoneInspector(zone.id)
   );
-  return card;
+
+  svg.appendChild(group);
 }
 
-function buildInteractiveStageBanner(customClass = '') {
-  const stageEl = document.createElement('div');
-  const stageShape = state.eventConfig.stageShape || 'arch';
-  let shapeClass = 'rounded-xl';
-  if (stageShape === 'arch') shapeClass = 'rounded-b-[2.5rem] rounded-t-xl';
-  if (stageShape === 'circle-360') shapeClass = 'rounded-full';
-  if (stageShape === 'bone-360') shapeClass = 'rounded-full border-x-8 border-amber-400';
-  if (stageShape === 't-runway') shapeClass = 'rounded-xl border-b-8 border-amber-400';
+/**
+ * Renderiza un bloque interior rectangular redondeado dentro del SVG (Cancha / Platea / Escenario)
+ */
+function renderRectBlockInSvg(svg, zone, box, ctx) {
+  const { x, y, w, h } = box;
+  const { searchTerm, statusFilter, isStaff, isDark } = ctx;
+  const badgeColor = zone.badgeColor || '#1e3a8a';
+  const isSelected = state.isZoneDragMode && state.selectedZoneIdForLiveEdit === zone.id;
 
-  stageEl.className = `stage-style-${state.eventConfig.theme?.stageStyle || 'modern'} ${shapeClass} ${customClass} text-center font-extrabold tracking-widest uppercase relative flex items-center justify-center gap-2`;
-  stageEl.innerHTML = `
-    ${state.isZoneDragMode ? '<i data-lucide="move" class="w-4 h-4 opacity-90 shrink-0"></i>' : ''}
-    <span>${state.eventConfig.stageLabel || 'ESCENARIO PRINCIPAL'}</span>
-  `;
+  const group = createSvgEl('g', {
+    'data-zone-id': zone.id,
+    transform: `translate(${Number(zone.offsetX || 0)}, ${Number(zone.offsetY || 0)})`
+  });
 
-  const sx = Number(state.eventConfig.stageOffsetX || 0);
-  const sy = Number(state.eventConfig.stageOffsetY || 0);
-  if (sx !== 0 || sy !== 0) {
-    stageEl.style.transform = `translate(${sx}px, ${sy}px)`;
-    stageEl.style.zIndex = '20';
+  group.appendChild(createSvgEl('rect', {
+    x, y, width: w, height: h, rx: '12',
+    fill: isDark ? '#1e293b' : '#ffffff',
+    stroke: isSelected ? '#f59e0b' : badgeColor,
+    'stroke-width': isSelected ? '4' : '2',
+    class: 'svg-sector-wedge'
+  }));
+
+  group.appendChild(createSvgEl('rect', {
+    x: x + 3, y: y + 3, width: w - 6, height: 22, rx: '8',
+    fill: badgeColor
+  }));
+
+  const headerText = createSvgEl('text', {
+    x: x + w / 2,
+    y: y + 17,
+    fill: '#ffffff',
+    'font-size': '9.5',
+    'font-weight': '800',
+    'text-anchor': 'middle',
+    class: 'svg-seat-label'
+  });
+  headerText.textContent = `${zone.name} · S/ ${zone.price}`;
+  group.appendChild(headerText);
+
+  const totalSeats = Math.max(1, Number(zone.end) - Number(zone.start) + 1);
+  const cols = Math.max(2, Number(zone.cols || 10));
+  const rows = Math.ceil(totalSeats / cols);
+
+  const padX = 10;
+  const padTop = 31;
+  const padBottom = 8;
+  const innerW = Math.max(20, w - padX * 2);
+  const innerH = Math.max(20, h - padTop - padBottom);
+
+  const cellW = innerW / cols;
+  const cellH = innerH / Math.max(1, rows);
+  const seatR = Math.max(5, Math.min(9.5, cellW * 0.42, cellH * 0.42));
+
+  let seatIdx = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (seatIdx >= totalSeats) break;
+      const seatNum = Number(zone.start) + seatIdx;
+      seatIdx++;
+
+      const cx = x + padX + (c + 0.5) * cellW;
+      const cy = y + padTop + (r + 0.5) * cellH;
+
+      const rawSeatInfo = state.seatsData[seatNum];
+      const vis = getSeatVisualColors(seatNum, rawSeatInfo, { isStaff, isDark });
+      if (statusFilter !== 'all' && vis.status !== statusFilter) continue;
+
+      let opacity = '1';
+      if (searchTerm) {
+        const matchNum = seatNum.toString().includes(searchTerm);
+        const matchOwner = isStaff && vis.seatOwner.includes(searchTerm);
+        opacity = (matchNum || matchOwner) ? '1' : '0.16';
+      }
+
+      const seatG = createSvgEl('g', { class: 'svg-seat-node', opacity });
+      const titleTag = createSvgEl('title');
+      titleTag.textContent = `Butaca #${seatNum} | ${zone.name} (S/ ${zone.price})`;
+      seatG.appendChild(titleTag);
+
+      if (state.eventConfig.theme?.seatShape === 'circle') {
+        seatG.appendChild(createSvgEl('circle', {
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: seatR.toFixed(1),
+          fill: vis.fill, stroke: vis.stroke, 'stroke-width': '1.2'
+        }));
+      } else {
+        seatG.appendChild(createSvgEl('rect', {
+          x: (cx - seatR).toFixed(1), y: (cy - seatR * 0.85).toFixed(1),
+          width: (seatR * 2).toFixed(1), height: (seatR * 1.7).toFixed(1),
+          rx: state.eventConfig.theme?.seatShape === 'square' ? '1.5' : '3.5',
+          fill: vis.fill, stroke: vis.stroke, 'stroke-width': '1.2'
+        }));
+      }
+
+      if (seatR >= 6.2) {
+        const lbl = createSvgEl('text', {
+          x: cx.toFixed(1), y: (cy + 2.4).toFixed(1),
+          fill: vis.text, 'font-size': '6.8', 'text-anchor': 'middle',
+          class: 'svg-seat-label'
+        });
+        lbl.textContent = String(seatNum);
+        seatG.appendChild(lbl);
+      }
+
+      seatG.addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleSeatClickInteraction(seatNum, zone, vis.status, rawSeatInfo, isStaff);
+      });
+
+      group.appendChild(seatG);
+    }
   }
 
-  attachDraggableElement(
-    stageEl,
+  attachSvgGroupDraggable(
+    group,
+    () => ({ x: zone.offsetX || 0, y: zone.offsetY || 0 }),
+    (nx, ny) => {
+      zone.offsetX = nx;
+      zone.offsetY = ny;
+    },
+    () => openLiveZoneInspector(zone.id)
+  );
+
+  svg.appendChild(group);
+}
+
+function renderStageInSvg(svg, box, isDark) {
+  const { x, y, w, h, pill = false } = box;
+  const stageStyle = state.eventConfig.theme?.stageStyle || 'modern';
+  const accent = state.eventConfig.theme?.accentColor || '#1e3a8a';
+  const fill = stageStyle === 'curtain' ? '#0f172a' : (stageStyle === 'minimal' ? (isDark ? '#1e293b' : '#e2e8f0') : accent);
+  const textColor = stageStyle === 'minimal' ? (isDark ? '#f8fafc' : '#0f172a') : '#ffffff';
+
+  const group = createSvgEl('g', {
+    transform: `translate(${Number(state.eventConfig.stageOffsetX || 0)}, ${Number(state.eventConfig.stageOffsetY || 0)})`
+  });
+
+  group.appendChild(createSvgEl('rect', {
+    x, y, width: w, height: h,
+    rx: pill ? String(h / 2) : '18',
+    fill,
+    stroke: stageStyle === 'minimal' ? '#94a3b8' : accent,
+    'stroke-width': '2.5'
+  }));
+
+  const txt = createSvgEl('text', {
+    x: x + w / 2,
+    y: y + h / 2 + 5,
+    fill: textColor,
+    'font-size': '14',
+    'font-weight': '800',
+    'letter-spacing': '2',
+    'text-anchor': 'middle',
+    class: 'svg-seat-label'
+  });
+  txt.textContent = state.eventConfig.stageLabel || 'ESCENARIO PRINCIPAL';
+  group.appendChild(txt);
+
+  attachSvgGroupDraggable(
+    group,
     () => ({ x: state.eventConfig.stageOffsetX || 0, y: state.eventConfig.stageOffsetY || 0 }),
     (nx, ny) => {
       state.eventConfig.stageOffsetX = nx;
       state.eventConfig.stageOffsetY = ny;
     }
   );
-  return stageEl;
+
+  svg.appendChild(group);
 }
 
 function renderPriceLevelsSummary() {
@@ -616,183 +812,133 @@ export function renderAllGrids() {
   const statusFilter = document.getElementById('filter-status').value || 'all';
   const isStaff = getEffectiveStaffMode();
   const isDark = state.eventConfig.theme?.mode === 'dark';
-  const venueLayout = state.eventConfig.venueLayout || 'theater';
-
-  const topStageBanner = document.getElementById('stage-banner');
-  if (topStageBanner && venueLayout !== 'stadium') {
-    topStageBanner.classList.remove('zone-draggable', 'zone-drag-active');
-    if (state.isZoneDragMode) {
-      attachDraggableElement(
-        topStageBanner,
-        () => ({ x: state.eventConfig.stageOffsetX || 0, y: state.eventConfig.stageOffsetY || 0 }),
-        (nx, ny) => {
-          state.eventConfig.stageOffsetX = nx;
-          state.eventConfig.stageOffsetY = ny;
-        }
-      );
-    }
-  }
+  const venueLayout = state.eventConfig.venueLayout || 'stadium';
+  const ctx = { searchTerm, statusFilter, isStaff, isDark };
 
   const visibleZones = (state.eventConfig.zones || []).filter(z => zoneFilter === 'ALL' || z.id === zoneFilter);
   board.innerHTML = '';
 
   // =========================================================================
-  // MODO 1: ESTADIO / COLISEO 360° COMO ROMPECABEZAS DE ANILLO CONTINUO
+  // 1. ESTADIO / COLISEO 360°: ARO POLAR DE CUÑAS CURVAS ENCAJADAS
   // =========================================================================
   if (venueLayout === 'stadium') {
-    const stadiumMode = state.eventConfig.stadiumStageMode || 'center-360';
-    const ovalArena = document.createElement('div');
-    ovalArena.className = `stadium-puzzle-frame p-3 sm:p-6 border-4 space-y-2.5 shadow-inner ${
-      isDark ? 'bg-slate-950/90 border-slate-700' : 'bg-slate-200/80 border-slate-400'
-    }`;
-
-    const northZones = visibleZones.filter(z => z.sector === 'north');
-    const westZones  = visibleZones.filter(z => z.sector === 'west');
-    const eastZones  = visibleZones.filter(z => z.sector === 'east');
-    const southZones = visibleZones.filter(z => z.sector === 'south');
-    const fieldZones = visibleZones.filter(z => ['field', 'field_top', 'field_bottom'].includes(z.sector));
-
-    // Pieza Superior del Rompecabezas: Tribuna Norte
-    if (northZones.length > 0) {
-      const northWrap = document.createElement('div');
-      northWrap.className = 'w-full space-y-2';
-      northZones.forEach(z => northWrap.appendChild(
-        buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true, stadiumArc: 'north', puzzleFlush: true })
-      ));
-      ovalArena.appendChild(northWrap);
-    }
-
-    // Piezas Centrales Encajadas: Occidente + Cancha Interior + Oriente (stretch para misma altura)
-    const middleRing = document.createElement('div');
-    middleRing.className = 'grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch';
-
-    const westCol = document.createElement('div');
-    westCol.className = 'lg:col-span-3 flex flex-col gap-2.5';
-    westZones.forEach(z => {
-      const card = buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true, stadiumArc: 'west', puzzleFlush: true });
-      card.classList.add('flex-1');
-      westCol.appendChild(card);
+    const svg = createSvgEl('svg', {
+      viewBox: '0 0 1160 880',
+      class: 'venue-svg-canvas max-w-6xl mx-auto'
     });
 
-    const centerPitch = document.createElement('div');
-    centerPitch.className = `lg:col-span-6 stadium-pitch-core p-3 sm:p-4 border-2 space-y-2.5 flex flex-col justify-between ${
-      isDark ? 'bg-emerald-950/35 border-emerald-600/60' : 'bg-emerald-50 border-emerald-500/70'
-    }`;
+    const cx = 580;
+    const cy = 440;
 
+    // Silueta estructural exterior del estadio
+    svg.appendChild(createSvgEl('ellipse', {
+      cx, cy, rx: 562, ry: 422,
+      fill: isDark ? '#0f172a' : '#e2e8f0',
+      stroke: isDark ? '#334155' : '#94a3b8',
+      'stroke-width': '4'
+    }));
+
+    // Cancha interior ovalada
+    svg.appendChild(createSvgEl('ellipse', {
+      cx, cy, rx: 325, ry: 225,
+      fill: isDark ? 'rgba(6, 78, 59, 0.35)' : '#ecfdf5',
+      stroke: isDark ? '#059669' : '#34d399',
+      'stroke-width': '3',
+      'stroke-dasharray': '8 5'
+    }));
+
+    // Separar tribunas del anillo polar vs zonas interiores de cancha
+    const ringZones = visibleZones.filter(z => ['north', 'east', 'south', 'west'].includes(z.sector));
+    const fieldZones = visibleZones.filter(z => !['north', 'east', 'south', 'west'].includes(z.sector));
+
+    // Definir sectores angulares encajados como rompecabezas alrededor de los 360°
+    const sectorAngles = {
+      north: [-144, -36],
+      east:  [-33,   33],
+      south: [36,   144],
+      west:  [147,  213]
+    };
+
+    ['north', 'east', 'south', 'west'].forEach(secKey => {
+      const zonesInSec = ringZones.filter(z => z.sector === secKey);
+      if (zonesInSec.length === 0) return;
+
+      const [baseStart, baseEnd] = sectorAngles[secKey];
+      const totalSpan = baseEnd - baseStart;
+      const gapDeg = zonesInSec.length > 1 ? 2.2 : 0;
+      const stepDeg = (totalSpan - gapDeg * (zonesInSec.length - 1)) / zonesInSec.length;
+
+      zonesInSec.forEach((z, idx) => {
+        const sDeg = baseStart + idx * (stepDeg + gapDeg);
+        const eDeg = sDeg + stepDeg;
+        renderPolarWedgePiece(svg, z, {
+          cx, cy,
+          rxIn: 342, ryIn: 240,
+          rxOut: 546, ryOut: 406,
+          startDeg: sDeg,
+          endDeg: eDeg
+        }, ctx);
+      });
+    });
+
+    // Renderizar Cancha Interior + Escenario (360° Central, Norte, Sur o Pasarela T)
+    const stadiumMode = state.eventConfig.stadiumStageMode || 'center-360';
     const half = Math.ceil(fieldZones.length / 2);
-    const firstHalfField = fieldZones.slice(0, half);
-    const secondHalfField = fieldZones.slice(half);
+    const firstHalf = fieldZones.slice(0, half);
+    const secondHalf = fieldZones.slice(half);
 
-    const buildFieldGrid = (zonesSlice) => {
-      const fg = document.createElement('div');
-      fg.className = `w-full grid grid-cols-1 ${zonesSlice.length > 1 ? 'sm:grid-cols-2' : ''} gap-2.5`;
-      zonesSlice.forEach(z => fg.appendChild(
-        buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true, puzzleFlush: true })
-      ));
-      return fg;
+    const drawFieldMatrix = (list, startX, startY, totalW, totalH) => {
+      if (list.length === 0) return;
+      const colsCount = list.length === 1 ? 1 : 2;
+      const rowsCount = Math.ceil(list.length / colsCount);
+      const gap = 10;
+      const boxW = (totalW - gap * (colsCount - 1)) / colsCount;
+      const boxH = (totalH - gap * (rowsCount - 1)) / rowsCount;
+
+      list.forEach((z, i) => {
+        const r = Math.floor(i / colsCount);
+        const c = i % colsCount;
+        renderRectBlockInSvg(svg, z, {
+          x: startX + c * (boxW + gap),
+          y: startY + r * (boxH + gap),
+          w: boxW,
+          h: boxH
+        }, ctx);
+      });
     };
 
     if (stadiumMode === 'north-end') {
-      centerPitch.appendChild(buildInteractiveStageBanner('w-full py-3 px-4 text-xs sm:text-sm shadow-md'));
-      if (fieldZones.length > 0) centerPitch.appendChild(buildFieldGrid(fieldZones));
+      renderStageInSvg(svg, { x: cx - 175, y: cy - 175, w: 350, h: 46, pill: false }, isDark);
+      drawFieldMatrix(fieldZones, cx - 230, cy - 118, 460, 290);
     } else if (stadiumMode === 'south-end') {
-      if (fieldZones.length > 0) centerPitch.appendChild(buildFieldGrid(fieldZones));
-      centerPitch.appendChild(buildInteractiveStageBanner('w-full py-3 px-4 text-xs sm:text-sm shadow-md'));
+      drawFieldMatrix(fieldZones, cx - 230, cy - 175, 460, 290);
+      renderStageInSvg(svg, { x: cx - 175, y: cy + 126, w: 350, h: 46, pill: false }, isDark);
     } else if (stadiumMode === 't-runway') {
-      centerPitch.appendChild(buildInteractiveStageBanner('w-full py-2.5 px-4 text-xs sm:text-sm shadow-md'));
-      const runwayRow = document.createElement('div');
-      runwayRow.className = 'w-full grid grid-cols-1 sm:grid-cols-12 gap-2 items-stretch flex-1';
-      const leftCol = document.createElement('div');
-      leftCol.className = 'sm:col-span-5 space-y-2';
-      firstHalfField.forEach(z => leftCol.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true, puzzleFlush: true })));
-
-      const runwayStrip = document.createElement('div');
-      runwayStrip.className = 'sm:col-span-2 stage-style-modern rounded-xl py-3 px-1 flex items-center justify-center text-[9px] font-extrabold uppercase tracking-widest text-center shadow-sm';
-      runwayStrip.innerText = 'PASARELA';
-
-      const rightCol = document.createElement('div');
-      rightCol.className = 'sm:col-span-5 space-y-2';
-      secondHalfField.forEach(z => rightCol.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true, puzzleFlush: true })));
-
-      runwayRow.appendChild(leftCol);
-      runwayRow.appendChild(runwayStrip);
-      runwayRow.appendChild(rightCol);
-      centerPitch.appendChild(runwayRow);
+      renderStageInSvg(svg, { x: cx - 175, y: cy - 178, w: 350, h: 42, pill: false }, isDark);
+      drawFieldMatrix(firstHalf, cx - 235, cy - 125, 195, 295);
+      // Pasarela central
+      svg.appendChild(createSvgEl('rect', {
+        x: cx - 28, y: cy - 136, width: 56, height: 250, rx: '10',
+        fill: state.eventConfig.theme?.accentColor || '#1e3a8a'
+      }));
+      drawFieldMatrix(secondHalf, cx + 40, cy - 125, 195, 295);
     } else {
-      if (firstHalfField.length > 0) centerPitch.appendChild(buildFieldGrid(firstHalfField));
-      centerPitch.appendChild(buildInteractiveStageBanner('w-full max-w-sm mx-auto py-3.5 px-5 rounded-full text-xs sm:text-sm shadow-lg'));
-      if (secondHalfField.length > 0) centerPitch.appendChild(buildFieldGrid(secondHalfField));
+      // Escenario Central 360° (Hueso / Óvalo) rodeado por zonas Norte y Sur de cancha
+      drawFieldMatrix(firstHalf, cx - 225, cy - 175, 450, 130);
+      renderStageInSvg(svg, { x: cx - 155, y: cy - 32, w: 310, h: 64, pill: true }, isDark);
+      drawFieldMatrix(secondHalf, cx - 225, cy + 45, 450, 130);
     }
 
-    const eastCol = document.createElement('div');
-    eastCol.className = 'lg:col-span-3 flex flex-col gap-2.5';
-    eastZones.forEach(z => {
-      const card = buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true, stadiumArc: 'east', puzzleFlush: true });
-      card.classList.add('flex-1');
-      eastCol.appendChild(card);
-    });
-
-    middleRing.appendChild(westCol);
-    middleRing.appendChild(centerPitch);
-    middleRing.appendChild(eastCol);
-    ovalArena.appendChild(middleRing);
-
-    // Pieza Inferior del Rompecabezas: Tribuna Sur
-    if (southZones.length > 0) {
-      const southWrap = document.createElement('div');
-      southWrap.className = 'w-full space-y-2';
-      southZones.forEach(z => southWrap.appendChild(
-        buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true, stadiumArc: 'south', puzzleFlush: true })
-      ));
-      ovalArena.appendChild(southWrap);
-    }
-
-    board.appendChild(ovalArena);
+    board.appendChild(svg);
     renderPriceLevelsSummary();
     refreshIcons();
     return;
   }
 
   // =========================================================================
-  // MODO 2: ORCHESTRA HALL / SALA SINFÓNICA EN ABANICO ENCAJADO
+  // 2. GRAN TEATRO / ÓPERA / ORCHESTRA HALL / CONGRESO: HERRADURA POLAR ENCAJADA
   // =========================================================================
-  if (venueLayout === 'orchestra_hall') {
-    const frontZones = visibleZones.filter(z => z.sector !== 'south');
-    const backZones = visibleZones.filter(z => z.sector === 'south');
-
-    const fanWrapper = document.createElement('div');
-    fanWrapper.className = `rounded-b-[4rem] rounded-t-3xl p-3 sm:p-5 border-2 space-y-3 ${
-      isDark ? 'bg-slate-900/60 border-slate-700' : 'bg-slate-100/80 border-slate-300'
-    }`;
-
-    if (frontZones.length > 0) {
-      const radialRow = document.createElement('div');
-      radialRow.className = 'grid grid-cols-1 lg:grid-cols-12 gap-2 items-stretch';
-      frontZones.forEach(z => {
-        radialRow.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, puzzleFlush: true }));
-      });
-      fanWrapper.appendChild(radialRow);
-    }
-
-    if (backZones.length > 0) {
-      const backRow = document.createElement('div');
-      backRow.className = 'w-full space-y-2.5';
-      backZones.forEach(z => {
-        backRow.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, forceFullWidth: true, stadiumArc: 'south', puzzleFlush: true }));
-      });
-      fanWrapper.appendChild(backRow);
-    }
-
-    board.appendChild(fanWrapper);
-    renderPriceLevelsSummary();
-    refreshIcons();
-    return;
-  }
-
-  // =========================================================================
-  // MODO 3: TEATRO / ÓPERA CON HERRADURA DE NIVELES ENCAJADOS
-  // =========================================================================
-  if (venueLayout === 'theater') {
+  if (['theater', 'orchestra_hall', 'congress'].includes(venueLayout)) {
     const levelsMap = new Map();
     visibleZones.forEach(z => {
       const lvl = z.level || 'Nivel 1 · Principal';
@@ -800,68 +946,93 @@ export function renderAllGrids() {
       levelsMap.get(lvl).push(z);
     });
 
-    const levelThemes = {
-      platea:    { badge: 'bg-blue-700 text-white', border: isDark ? 'border-blue-800/80 bg-blue-950/20' : 'border-blue-200 bg-blue-50/45', icon: 'armchair', elevation: 'Planta Baja · Nivel 1' },
-      palcos:    { badge: 'bg-amber-600 text-white', border: isDark ? 'border-amber-700/80 bg-amber-950/25' : 'border-amber-300 bg-amber-50/55', icon: 'crown', elevation: 'Voladizo · Nivel Intermedio' },
-      mezzanine: { badge: 'bg-purple-700 text-white', border: isDark ? 'border-purple-800/80 bg-purple-950/25' : 'border-purple-300 bg-purple-50/55', icon: 'layers', elevation: 'Balcón Superpuesto' },
-      galeria:   { badge: 'bg-slate-700 text-white', border: isDark ? 'border-slate-600 bg-slate-900/75' : 'border-slate-300 bg-slate-100/85', icon: 'arrow-up-circle', elevation: 'Terraza Superior' }
-    };
+    const levelEntries = Array.from(levelsMap.entries());
+    const totalLevels = Math.max(1, levelEntries.length);
+    const svgHeight = Math.max(660, 340 + totalLevels * 145);
 
-    const stack = document.createElement('div');
-    stack.className = 'space-y-3';
-
-    let levelIndex = 0;
-    levelsMap.forEach((zonesInLevel, levelName) => {
-      levelIndex++;
-      const styleKey = zonesInLevel[0]?.levelStyle || (levelIndex === 1 ? 'platea' : 'mezzanine');
-      const lTheme = levelThemes[styleKey] || levelThemes.platea;
-      const isUpperTier = levelIndex > 1;
-      const tierSeatsCount = zonesInLevel.reduce((acc, z) => acc + Math.max(0, Number(z.end) - Number(z.start) + 1), 0);
-
-      const levelBox = document.createElement('div');
-      levelBox.style.zIndex = String(10 + levelIndex);
-      levelBox.className = `theater-level-tier ${isUpperTier ? 'theater-level-overhang border-t-4' : ''} w-full rounded-b-[2.5rem] rounded-t-2xl p-3 sm:p-4 border-2 space-y-2.5 ${lTheme.border}`;
-      levelBox.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/60 pb-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="${lTheme.badge} text-[11px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full flex items-center gap-1.5 shadow-2xs">
-              <i data-lucide="${lTheme.icon}" class="w-3.5 h-3.5"></i>
-              <span>${levelName}</span>
-            </span>
-            <span class="text-[11px] font-bold opacity-70 bg-white/70 dark:bg-slate-800/70 px-2.5 py-0.5 rounded-full border border-slate-200/70">
-              ${lTheme.elevation}
-            </span>
-          </div>
-          <span class="text-[11px] font-bold opacity-75">${tierSeatsCount} butacas · ${zonesInLevel.length} sector(es)</span>
-        </div>
-      `;
-
-      const gridRow = document.createElement('div');
-      gridRow.className = 'grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch';
-      zonesInLevel.forEach(z => {
-        gridRow.appendChild(buildZoneCardElement(z, { searchTerm, statusFilter, isStaff, isDark, puzzleFlush: true }));
-      });
-
-      levelBox.appendChild(gridRow);
-      stack.appendChild(levelBox);
+    const svg = createSvgEl('svg', {
+      viewBox: `0 0 1160 ${svgHeight}`,
+      class: 'venue-svg-canvas max-w-6xl mx-auto'
     });
 
-    board.appendChild(stack);
+    const cx = 580;
+    const cy = 125;
+
+    // Escenario en cabecera formando el foco de los arcos concéntricos
+    renderStageInSvg(svg, { x: cx - 220, y: 26, w: 440, h: 72, pill: true }, isDark);
+
+    // Cada nivel es un anillo polar concéntrico (18° a 162°) subdividido en sus sectores como rompecabezas
+    const startArcDeg = 18;
+    const endArcDeg = 162;
+    const baseRxIn = 185;
+    const baseRyIn = 105;
+    const ringStepRx = 105;
+    const ringStepRy = 115;
+
+    levelEntries.forEach(([levelName, zonesInLevel], lvlIdx) => {
+      const rxIn = baseRxIn + lvlIdx * ringStepRx;
+      const ryIn = baseRyIn + lvlIdx * ringStepRy;
+      const rxOut = rxIn + ringStepRx - 8;
+      const ryOut = ryIn + ringStepRy - 8;
+
+      const totalSpan = endArcDeg - startArcDeg;
+      const gapDeg = zonesInLevel.length > 1 ? 2.4 : 0;
+
+      // Ponderar ángulo según cantidad de localidades de cada zona en el nivel
+      const totalSeatsInLevel = zonesInLevel.reduce((acc, z) => acc + Math.max(1, Number(z.end) - Number(z.start) + 1), 0);
+      let cursorDeg = startArcDeg;
+
+      zonesInLevel.forEach((z, zIdx) => {
+        const zSeats = Math.max(1, Number(z.end) - Number(z.start) + 1);
+        const weight = zSeats / totalSeatsInLevel;
+        const zSpan = (totalSpan - gapDeg * (zonesInLevel.length - 1)) * weight;
+        const sDeg = cursorDeg;
+        const eDeg = sDeg + zSpan;
+        cursorDeg = eDeg + gapDeg;
+
+        renderPolarWedgePiece(svg, z, {
+          cx, cy,
+          rxIn, ryIn,
+          rxOut, ryOut,
+          startDeg: sDeg,
+          endDeg: eDeg,
+          radialDir: 'outward'
+        }, ctx);
+      });
+    });
+
+    board.appendChild(svg);
     renderPriceLevelsSummary();
     refreshIcons();
     return;
   }
 
   // =========================================================================
-  // MODO 4: CONGRESO / ANFITEATRO CÓNCAVO O CUADRÍCULA LIBRE
+  // 3. MODO CUADRÍCULA LIBRE
   // =========================================================================
   const freeGrid = document.createElement('div');
   freeGrid.className = 'grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch';
   visibleZones.forEach(z => {
-    const zoneCopy = venueLayout === 'congress' && Number(z.curve || 0) === 0
-      ? { ...z, curve: 14 }
-      : z;
-    freeGrid.appendChild(buildZoneCardElement(zoneCopy, { searchTerm, statusFilter, isStaff, isDark, puzzleFlush: true }));
+    const card = document.createElement('div');
+    card.className = `lg:col-span-4 rounded-xl p-3 border ${isDark ? 'bg-slate-900 border-slate-700' : 'bg-white border-slate-300'}`;
+    card.innerHTML = `<div class="rounded-lg px-2 py-1 mb-2 text-center text-white text-xs font-bold" style="background:${z.badgeColor || '#1e3a8a'}">${z.name} · S/ ${z.price}</div>`;
+    const grid = document.createElement('div');
+    grid.className = 'dynamic-seat-grid';
+    grid.style.setProperty('--zone-cols', Number(z.cols || 12));
+
+    for (let i = Number(z.start); i <= Number(z.end); i++) {
+      const rawSeatInfo = state.seatsData[i];
+      const vis = getSeatVisualColors(i, rawSeatInfo, { isStaff, isDark });
+      if (statusFilter !== 'all' && vis.status !== statusFilter) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.innerText = i;
+      btn.className = `seat-btn ${vis.status === 'reservado' ? 'seat-reserved' : vis.status === 'asignado' ? 'seat-assigned' : 'seat-available'}`;
+      btn.addEventListener('click', () => handleSeatClickInteraction(i, z, vis.status, rawSeatInfo, isStaff));
+      grid.appendChild(btn);
+    }
+    card.appendChild(grid);
+    freeGrid.appendChild(card);
   });
   board.appendChild(freeGrid);
   renderPriceLevelsSummary();

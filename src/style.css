@@ -36,7 +36,7 @@ body {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
 }
 
-/* Estilos de escenario */
+/* Estilos de escenario banner superior */
 .stage-style-modern {
   background-color: var(--brand-accent);
   color: var(--brand-accent-text);
@@ -53,94 +53,92 @@ body {
   border: 1.5px dashed rgba(148, 163, 184, 0.7);
 }
 
-/* Contenedor de filas curvas: 100% contenido dentro de sus límites */
-.curved-rows-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 3px;
-  padding: 6px 2px 10px;
+/* Motor Vectorial SVG de Rompecabezas Polar */
+.venue-svg-canvas {
   width: 100%;
-  overflow: hidden;
+  height: auto;
+  display: block;
+  user-select: none;
+  touch-action: pan-x pan-y;
 }
 
-.curved-seat-row {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 2px;
-  width: 100%;
+.svg-sector-wedge {
+  transition: filter 0.18s ease, stroke-width 0.18s ease;
+}
+.svg-sector-wedge:hover {
+  filter: brightness(1.03);
 }
 
-/* Butacas auto-ajustables para que jamás desborden su sector */
-.curved-seat-row .seat-btn {
-  flex: 1 1 0%;
-  min-width: 12px;
-  max-width: 24px;
-  height: 19px;
+.svg-sector-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+.svg-sector-draggable:active {
+  cursor: grabbing;
 }
 
+.svg-seat-node {
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.svg-seat-node:hover {
+  transform: scale(1.38);
+}
+
+.svg-seat-label {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Cuadrícula estándar para modo Grid libre */
 .dynamic-seat-grid {
   display: grid;
   grid-template-columns: repeat(var(--zone-cols, 12), minmax(0, 1fr));
-  gap: 2px;
+  gap: 3px;
   width: 100%;
 }
 
 .seat-btn {
   border-radius: var(--seat-radius);
-  font-size: clamp(6.5px, 0.65vw, 8.5px);
+  font-size: 8px;
   font-weight: 700;
-  height: 20px;
+  height: 21px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  transition: transform 0.12s ease, background-color 0.12s ease;
   cursor: pointer;
   user-select: none;
-  line-height: 1;
-  padding: 0 1px;
-  overflow: hidden;
 }
 .seat-btn:hover {
-  transform: scale(1.25) !important;
+  transform: scale(1.22);
   z-index: 30;
 }
 
-/* Estados de butaca */
 .seat-available {
   background-color: #ffffff;
   color: #1e293b;
   border: 1px solid #cbd5e1;
 }
-.seat-available:hover {
-  border-color: var(--brand-accent);
-  background-color: #eff6ff;
-}
-
 [data-theme-mode="dark"] .seat-available {
   background-color: #1e293b;
   color: #f1f5f9;
   border: 1px solid #475569;
 }
-[data-theme-mode="dark"] .seat-available:hover {
-  background-color: #334155;
-  border-color: #38bdf8;
-}
-
 .seat-selected {
   background-color: #4f46e5 !important;
   color: #ffffff !important;
   border: 1px solid #312e81 !important;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.35);
 }
-
 .seat-assigned {
   background-color: #0284c7 !important;
   color: #ffffff !important;
   border: 1px solid #0369a1 !important;
 }
-
 .seat-reserved {
   background-color: #e2e8f0 !important;
   color: #94a3b8 !important;
@@ -151,66 +149,17 @@ body {
   color: #475569 !important;
   border: 1px solid #1e293b !important;
 }
-
 .seat-highlighted {
   background-color: #f59e0b !important;
   color: #0f172a !important;
   border: 2px solid #b45309 !important;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
-  transform: scale(1.18) !important;
-  z-index: 25;
 }
 
-/* Rompecabezas Arquitectónico de Estadio / Coliseo */
-.stadium-puzzle-frame {
-  border-radius: 36px;
-  position: relative;
-  overflow: hidden;
-}
-@media (min-width: 1024px) {
-  .stadium-puzzle-frame {
-    border-radius: 170px / 115px;
-  }
-}
-
-.stadium-pitch-core {
-  border-radius: 24px;
-  position: relative;
-  overflow: hidden;
-}
-@media (min-width: 1024px) {
-  .stadium-pitch-core {
-    border-radius: 90px / 64px;
-  }
-}
-
-/* Niveles encajados en Teatro / Ópera */
-.theater-level-tier {
-  position: relative;
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-.theater-level-overhang {
-  margin-top: -6px;
-  box-shadow: 0 -8px 20px -8px rgba(15, 23, 42, 0.14);
-}
-[data-theme-mode="dark"] .theater-level-overhang {
-  box-shadow: 0 -10px 22px -6px rgba(0, 0, 0, 0.5);
-}
-
-/* Modo edición en vivo */
 .zone-draggable {
   touch-action: none;
   cursor: grab;
 }
-.zone-draggable:active {
-  cursor: grabbing;
-}
 .zone-drag-active {
   outline: 2px dashed var(--brand-accent);
-  outline-offset: -2px;
-}
-.zone-inspector-selected {
-  outline: 3px solid #f59e0b !important;
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
