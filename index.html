@@ -19,8 +19,9 @@
   <header id="app-header" class="bg-slate-900/95 border-b border-amber-600/40 sticky top-0 z-30 shadow-xl backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-3">
       <a href="#/evento" class="flex items-center space-x-3 group">
-        <div class="bg-amber-500/20 border border-amber-500/50 p-2 rounded-xl text-amber-400 group-hover:scale-105 transition">
-          <i data-lucide="music" class="w-6 h-6"></i>
+        <div id="header-logo-wrapper" class="bg-amber-500/20 border border-amber-500/50 p-2 rounded-xl text-amber-400 group-hover:scale-105 transition overflow-hidden flex items-center justify-center w-10 h-10">
+          <i id="header-default-icon" data-lucide="music" class="w-6 h-6"></i>
+          <img id="header-custom-logo" src="" alt="Logo Evento" class="w-full h-full object-contain hidden">
         </div>
         <div>
           <h1 id="header-event-title" class="text-lg sm:text-xl font-black text-amber-300 font-cinzel tracking-wider uppercase leading-none">Sinfónica de Chiclayo</h1>
@@ -28,10 +29,6 @@
             <span id="sync-status-indicator" class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span id="sync-status-text">Cargando estado...</span>
           </p>
-        </div>
-        <div id="header-logo-wrapper" class="bg-amber-500/20 border border-amber-500/50 p-2 rounded-xl text-amber-400 group-hover:scale-105 transition overflow-hidden flex items-center justify-center w-10 h-10">
-          <i id="header-default-icon" data-lucide="music" class="w-6 h-6"></i>
-          <img id="header-custom-logo" src="" alt="Logo Evento" class="w-full h-full object-contain hidden">
         </div>
       </a>
 
@@ -200,16 +197,16 @@
         </div>
       </section>
 
-      <!-- PLANO DE BUTACAS -->
+      <!-- PLANO DE BUTACAS (UN SOLO ESCENARIO ARRIBA) -->
       <div id="full-map-container" class="p-4 sm:p-6 bg-slate-950 rounded-2xl border-2 border-amber-600/40 space-y-6 shadow-2xl">
         <div class="text-center space-y-1 py-2">
           <h2 id="map-heading-text" class="text-2xl sm:text-3xl font-black font-cinzel text-amber-300 uppercase tracking-wider">DISTRIBUCIÓN DE BUTACAS</h2>
           <p id="map-subtitle-text" class="text-xs sm:text-sm font-cinzel text-amber-100/80 tracking-widest uppercase">CONCIERTO DE LA SINFÓNICA DE CHICLAYO</p>
         </div>
 
-        <div class="stage-curtain-gold w-full max-w-3xl mx-auto py-4 rounded-xl text-center shadow-2xl relative overflow-hidden my-2 border border-amber-500/50">
+        <div id="stage-banner" class="stage-style-curtain w-full max-w-3xl mx-auto py-4 rounded-xl text-center relative overflow-hidden my-2">
           <div class="relative z-10 flex flex-col items-center justify-center">
-            <h2 id="stage-label-text" class="text-2xl font-black font-cinzel tracking-widest text-amber-300 uppercase">ESCENARIO</h2>
+            <h2 id="stage-label-text" class="text-2xl font-black font-cinzel tracking-widest uppercase">ESCENARIO</h2>
           </div>
         </div>
 
@@ -262,23 +259,18 @@
             </div>
           </div>
         </div>
-        <div id="stage-banner" class="stage-style-curtain w-full max-w-3xl mx-auto py-4 rounded-xl text-center relative overflow-hidden my-2">
-          <div class="relative z-10 flex flex-col items-center justify-center">
-            <h2 id="stage-label-text" class="text-2xl font-black font-cinzel tracking-widest uppercase">ESCENARIO</h2>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- VISTA 3: CONFIGURACIÓN DEL EVENTO (#/configuracion - EXCLUSIVO ADMIN) -->
+    <!-- VISTA 3: CONFIGURACIÓN DEL EVENTO Y PERSONALIZACIÓN VISUAL (#/configuracion - ADMIN) -->
     <section id="view-config" class="spa-view hidden max-w-4xl mx-auto">
       <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 shadow-2xl space-y-5">
         <div class="border-b border-slate-800 pb-4 flex flex-wrap justify-between items-center gap-3">
           <div>
             <h2 class="text-xl font-black text-amber-300 font-cinzel flex items-center gap-2">
-              <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i> Configuración Multi-Evento
+              <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i> Configuración Multi-Evento y Diseño
             </h2>
-            <p class="text-xs text-slate-400 mt-1">Edita los textos del evento, tarifas por zona y rangos de numeración en tiempo real.</p>
+            <p class="text-xs text-slate-400 mt-1">Personaliza los textos, apariencia visual, tarifas por zona y numeración de butacas.</p>
           </div>
           <a href="#/taquilla" class="text-xs text-amber-300 hover:underline flex items-center gap-1">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Volver a Taquilla
@@ -314,7 +306,6 @@
               <span class="text-[10px] text-slate-400">Vista previa instantánea al cambiar</span>
             </div>
 
-            <!-- Paletas Predefinidas -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="theme-presets-container">
               <button type="button" data-preset="gala-dorada" class="theme-preset-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950 text-left hover:border-amber-400 transition">
                 <div class="flex items-center gap-1.5 mb-1">
@@ -353,7 +344,6 @@
               </button>
             </div>
 
-            <!-- Controles Finos: Color, Forma de Butaca, Estilo Escenario y Logo -->
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-950/80 p-3 rounded-xl border border-slate-800">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-300 mb-1">Color Principal</label>

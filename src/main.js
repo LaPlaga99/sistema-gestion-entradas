@@ -9,6 +9,8 @@ import {
   subscribeRealtimeData
 } from './firebase.js';
 import {
+  THEME_PRESETS,
+  applyVisualTheme,
   refreshIcons,
   showToast,
   showConfirmModal,
@@ -27,6 +29,8 @@ import {
   downloadJSONBackup,
   triggerJSONRestore
 } from './reports.js';
+
+let activePreset = 'gala-dorada';
 
 function startEditingIntegrant(item) {
   state.editingIntegrantId = item.id;
@@ -61,12 +65,14 @@ function cancelEditingIntegrant() {
 
 function populateEventConfigForm() {
   const cfg = state.eventConfig;
+  const t = cfg.theme || {};
+  activePreset = t.preset || 'gala-dorada';
+
   document.getElementById('cfg-title').value = cfg.title || '';
   document.getElementById('cfg-subtitle').value = cfg.subtitle || '';
   document.getElementById('cfg-map-heading').value = cfg.mapHeading || '';
   document.getElementById('cfg-stage-label').value = cfg.stageLabel || '';
-  // Dentro de populateEventConfigForm():
-  const t = cfg.theme || {};
+
   document.getElementById('cfg-logo-url').value = cfg.logoUrl || '';
   document.getElementById('cfg-accent-color').value = t.accentColor || '#f59e0b';
   document.getElementById('cfg-accent-hex').innerText = (t.accentColor || '#f59e0b').toUpperCase();
@@ -135,7 +141,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderAllGrids();
   renderAuthControls();
 
-  // Enrutador SPA por Hash
   const handleRouteChange = () => {
     navigateTo(window.location.hash, { onOpenConfig: populateEventConfigForm });
   };
@@ -147,14 +152,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-cancel-edit').addEventListener('click', cancelEditingIntegrant);
 
-  // Botones de la vista Sistema (#/sistema)
   document.getElementById('btn-system-backup').addEventListener('click', downloadJSONBackup);
   document.getElementById('btn-system-restore').addEventListener('click', triggerJSONRestore);
   document.getElementById('btn-system-reset').addEventListener('click', handleResetMap);
 
+  // Vista previa en vivo del diseñador White-Label
+  const previewThemeFromForm = () => {
+    const accentColor = document.getElementById('cfg-accent-color').value;
+    document.getElementById('cfg-accent-hex').innerText = accentColor.toUpperCase();
+    const presetObj = THEME_PRESETS[activePreset] || {};
+    applyVisualTheme({
+      preset: activePreset,
+      accentColor,
+      accentLight: presetObj.accentLight || accentColor,
+      bgPage: presetObj.bgPage || '#020617',
+      bgSurface: presetObj.bgSurface || '#0f172a',
+      seatShape: document.getElementById('cfg-seat-shape').value,
+      stageStyle: document.getElementById('cfg-stage-style').value
+    }, document.getElementById('cfg-logo-url').value);
+  };
+
+  document.querySelectorAll('.theme-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activePreset = btn.dataset.preset;
+      const preset = THEME_PRESETS[activePreset];
+      if (preset) {
+        document.getElementById('cfg-accent-color').value = preset.accentColor;
+        previewThemeFromForm();
+      }
+    });
+  });
+
+  ['cfg-accent-color', 'cfg-seat-shape', 'cfg-stage-style', 'cfg-logo-url'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', previewThemeFromForm);
+  });
+
   document.getElementById('btn-restore-default-config').addEventListener('click', () => {
     state.eventConfig = JSON.parse(JSON.stringify(DEFAULT_EVENT_CONFIG));
     populateEventConfigForm();
+    applyEventConfigToUI();
     showToast("Valores por defecto cargados. Guarda en Firebase para aplicar.", 'info');
   });
 
@@ -162,8 +198,6 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const btnSave = document.getElementById('btn-save-config');
     const updatedZones = JSON.parse(JSON.stringify(state.eventConfig.zones));
-    const accentColor = document.getElementById('cfg-accent-color').value;
-    const presetObj = THEME_PRESETS[activePreset] || {};
 
     document.querySelectorAll('#cfg-zones-container > div').forEach(row => {
       const gridId = row.dataset.gridId;
@@ -176,6 +210,9 @@ document.addEventListener('DOMContentLoaded', () => {
         end: Number(row.querySelector('.cfg-z-end').value) || 1
       };
     });
+
+    const accentColor = document.getElementById('cfg-accent-color').value;
+    const presetObj = THEME_PRESETS[activePreset] || {};
 
     const payload = {
       title: document.getElementById('cfg-title').value.trim(),
@@ -200,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnSave.innerText = "Guardando...";
       btnSave.disabled = true;
       await saveEventConfig(payload);
-      showToast("Configuración actualizada en tiempo real.", 'success');
+      showToast("Configuración y diseño guardados en tiempo real.", 'success');
       window.location.hash = '#/taquilla';
     } catch {
       showToast("Error de permisos al guardar la configuración.", 'error');
@@ -266,38 +303,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-export-integrants').addEventListener('click', exportIntegrantsCSV);
   document.getElementById('btn-download-pdf-report').addEventListener('click', downloadPDFReport);
   document.getElementById('btn-download-map').addEventListener('click', downloadMapPNG);
-
-  let activePreset = state.eventConfig.theme?.preset || 'gala-dorada';
-
-  const previewThemeFromForm = () => {
-    const accentColor = document.getElementById('cfg-accent-color').value;
-    document.getElementById('cfg-accent-hex').innerText = accentColor.toUpperCase();
-    const presetObj = THEME_PRESETS[activePreset] || {};
-    applyVisualTheme({
-      preset: activePreset,
-      accentColor,
-      accentLight: presetObj.accentLight || accentColor,
-      bgPage: presetObj.bgPage || '#020617',
-      bgSurface: presetObj.bgSurface || '#0f172a',
-      seatShape: document.getElementById('cfg-seat-shape').value,
-      stageStyle: document.getElementById('cfg-stage-style').value
-    }, document.getElementById('cfg-logo-url').value);
-  };
-
-  document.querySelectorAll('.theme-preset-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activePreset = btn.dataset.preset;
-      const preset = THEME_PRESETS[activePreset];
-      if (preset) {
-        document.getElementById('cfg-accent-color').value = preset.accentColor;
-        previewThemeFromForm();
-      }
-    });
-  });
-
-  ['cfg-accent-color', 'cfg-seat-shape', 'cfg-stage-style', 'cfg-logo-url'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', previewThemeFromForm);
-  });
 
   subscribeRealtimeData({
     onConfigChange: () => {
