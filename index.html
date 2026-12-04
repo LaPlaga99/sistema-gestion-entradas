@@ -321,6 +321,37 @@
             </div>
           </div>
 
+          <!-- Bloque 4 dentro de #event-config-form (antes de los botones de Guardar) -->
+          <div class="border-t border-slate-300/40 pt-5 space-y-3">
+            <h3 class="text-sm font-extrabold flex items-center gap-2">
+              <i data-lucide="credit-card" class="w-4 h-4"></i>
+              <span>4. Pasarela de Pagos y Cobro Digital</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Proveedor de Pasarela</label>
+                <select id="cfg-pg-provider" class="w-full bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold">
+                  <option value="sandbox">Modo Pruebas Integrado (Sandbox)</option>
+                  <option value="culqi">Culqi Perú (Tarjetas + Yape)</option>
+                  <option value="mercadopago">Mercado Pago</option>
+                  <option value="niubiz">Niubiz / Izipay</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Llave Pública (Public Key)</label>
+                <input type="text" id="cfg-pg-public-key" placeholder="pk_live_..." class="w-full bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Número Yape / Plin Oficial</label>
+                <input type="text" id="cfg-pg-yape-phone" placeholder="999 888 777" class="w-full bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Titular Cuenta Recaudadora</label>
+                <input type="text" id="cfg-pg-yape-holder" placeholder="Nombre de la institución" class="w-full bg-white text-slate-900 border border-slate-300 rounded-lg px-2.5 py-2 text-xs" />
+              </div>
+            </div>
+          </div>
+
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-300/40">
             <button type="button" id="btn-restore-default-config" class="text-xs font-semibold opacity-75 hover:opacity-100 underline">Restaurar Plantilla Base</button>
             <button type="submit" id="btn-save-config" class="brand-btn-primary font-bold text-xs px-6 py-2.5 rounded-xl transition shadow-md">Guardar Estructura y Diseño</button>
@@ -615,6 +646,147 @@
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             <span>Confirmar Selección</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Pasarela de Pagos y Emisión de E-Tickets QR -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div class="corp-surface border border-slate-300/70 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto">
+        <!-- Cabecera del Checkout -->
+        <div class="brand-btn-primary px-6 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold">Finalizar Compra y Emitir Entradas</h3>
+              <p class="text-[11px] opacity-85">Tus localidades están bloqueadas de forma exclusiva durante el pago</p>
+            </div>
+          </div>
+          <button type="button" id="btn-close-checkout" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- PASO A: FORMULARIO DE DATOS Y MÉTODO DE PAGO -->
+        <form id="checkout-payment-form" class="p-6 space-y-5">
+          <!-- Resumen del Pedido -->
+          <div class="bg-slate-500/5 border border-slate-300/60 rounded-xl p-3.5 space-y-2">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider opacity-70">Detalle de Localidades Retenidas</div>
+            <div id="checkout-items-list" class="max-h-32 overflow-y-auto pr-1"></div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-300/60">
+              <span class="text-xs font-bold">Total a Pagar:</span>
+              <span id="checkout-total-display" class="text-lg font-extrabold text-emerald-600">S/ 0.00</span>
+            </div>
+          </div>
+
+          <!-- Datos del Titular de las Entradas -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-extrabold">1. Datos del Comprador (Para emisión de E-Tickets)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Nombres y Apellidos *</label>
+                <input type="text" id="chk-buyer-name" required placeholder="Ej. Carlos Mendoza" class="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">DNI / CE / Pasaporte *</label>
+                <input type="text" id="chk-buyer-dni" required placeholder="Número de documento" class="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Correo Electrónico *</label>
+                <input type="email" id="chk-buyer-email" required placeholder="correo@ejemplo.com" class="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1">Celular / WhatsApp *</label>
+                <input type="tel" id="chk-buyer-phone" required placeholder="999 000 000" class="w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Selección de Pasarela / Método de Pago -->
+          <div class="space-y-3">
+            <div class="text-xs font-extrabold">2. Método de Pago</div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <label class="cursor-pointer border border-slate-300 rounded-xl p-2.5 flex items-center gap-2 font-bold bg-white text-slate-900 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
+                <input type="radio" name="checkout-pay-method" value="card" checked class="accent-blue-600" />
+                <span>Tarjeta Crédito/Débito</span>
+              </label>
+              <label class="cursor-pointer border border-slate-300 rounded-xl p-2.5 flex items-center gap-2 font-bold bg-white text-slate-900 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50">
+                <input type="radio" name="checkout-pay-method" value="yape" class="accent-purple-600" />
+                <span>Yape / Plin</span>
+              </label>
+              <label class="cursor-pointer border border-slate-300 rounded-xl p-2.5 flex items-center gap-2 font-bold bg-white text-slate-900 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                <input type="radio" name="checkout-pay-method" value="gateway" class="accent-emerald-600" />
+                <span>Pasarela Express</span>
+              </label>
+            </div>
+
+            <!-- Panel Tarjeta -->
+            <div id="pay-panel-card" class="bg-slate-50 text-slate-900 border border-slate-200 rounded-xl p-3.5 grid grid-cols-12 gap-2.5 text-xs">
+              <div class="col-span-12">
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Número de Tarjeta (Visa / Mastercard / Amex)</label>
+                <input type="text" id="pay-card-number" placeholder="4557 8800 1234 5678" maxlength="19" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono font-bold" />
+              </div>
+              <div class="col-span-6">
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Vencimiento (MM/AA)</label>
+                <input type="text" id="pay-card-exp" placeholder="08/29" maxlength="5" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              </div>
+              <div class="col-span-6">
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Código CVV</label>
+                <input type="password" id="pay-card-cvv" placeholder="123" maxlength="4" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              </div>
+            </div>
+
+            <!-- Panel Yape / Plin -->
+            <div id="pay-panel-yape" class="hidden bg-purple-50 text-purple-950 border border-purple-200 rounded-xl p-3.5 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-extrabold">Yapea o Plinea al número oficial:</div>
+                  <div class="text-base font-extrabold text-purple-700" id="yape-dest-phone">999 888 777</div>
+                  <div class="text-[11px]" id="yape-dest-holder">Titular Oficial</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-purple-700 text-white font-extrabold text-[11px]">SIN COMISIÓN</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold mb-1">Código de Operación / Aprobación *</label>
+                <input type="text" id="pay-yape-code" placeholder="Ej. 482910" class="w-full bg-white border border-purple-300 rounded-lg px-3 py-2 font-mono font-bold text-slate-900" />
+              </div>
+            </div>
+
+            <!-- Panel Pasarela Externa -->
+            <div id="pay-panel-gateway" class="hidden bg-emerald-50 text-emerald-950 border border-emerald-200 rounded-xl p-3.5 text-xs">
+              <p class="font-semibold">Serás conectado con la pasarela configurada por el organizador para autorizar el cobro instantáneo y emitir tus entradas QR.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-300/50">
+            <button type="submit" id="btn-submit-payment" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm py-3 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Pagar Ahora (<span id="btn-pay-now-amount">S/ 0.00</span>)</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- PASO B: COMPROBANTE Y E-TICKETS CON QR LISTOS -->
+        <div id="checkout-step-success" class="hidden p-6 space-y-5">
+          <div class="text-center space-y-1.5">
+            <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+            </div>
+            <h4 class="text-lg font-extrabold text-emerald-600">¡Pago Confirmado y Entradas Emitidas!</h4>
+            <p class="text-xs opacity-75">Orden <strong id="success-order-code"></strong> · <span id="success-buyer-summary"></span></p>
+          </div>
+
+          <div id="success-tickets-preview" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-1"></div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button type="button" id="btn-download-etickets-pdf" class="flex-1 brand-btn-primary font-extrabold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Descargar Entradas PDF con QR</span>
+            </button>
+            <button type="button" id="btn-finish-success-modal" class="px-5 py-3 rounded-xl text-xs font-bold border border-slate-300 hover:bg-slate-500/10 transition">
+              Volver al Mapa
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -38,6 +38,7 @@ import {
   downloadJSONBackup,
   triggerJSONRestore
 } from './reports.js';
+import { openCheckoutModal, initCheckoutListeners } from './checkout.js';
 
 let activePreset = 'corporate-light';
 let draftZones = [];
@@ -304,6 +305,13 @@ function renderZoneBuilderRows() {
 function populateEventConfigForm() {
   const cfg = state.eventConfig;
   const t = cfg.theme || {};
+  const pg = cfg.paymentGateway || {};
+  if (document.getElementById('cfg-pg-provider')) {
+    document.getElementById('cfg-pg-provider').value = pg.provider || 'sandbox';
+    document.getElementById('cfg-pg-public-key').value = pg.publicKey || '';
+    document.getElementById('cfg-pg-yape-phone').value = pg.yapePhone || '999 888 777';
+    document.getElementById('cfg-pg-yape-holder').value = pg.yapeHolder || cfg.title || '';
+  }
   activePreset = t.preset || 'corporate-light';
   draftZones = JSON.parse(JSON.stringify(cfg.zones || DEFAULT_EVENT_CONFIG.zones));
 
@@ -378,14 +386,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  initCheckoutListeners();
   document.getElementById('btn-proceed-checkout-preview')?.addEventListener('click', () => {
+    openCheckoutModal();
+  });
+
+  /*document.getElementById('btn-proceed-checkout-preview')?.addEventListener('click', () => {
     const summary = getMyActiveCartSummary(Date.now());
     if (summary.totalItems === 0) return;
     showToast(
       `Reserva temporal lista (${summary.totalItems} entradas · S/ ${summary.totalAmount.toFixed(2)}). En el Paso 7 se conectará aquí la pasarela de pagos.`,
       'success'
     );
-  });
+  });*/
 
   document.getElementById('btn-toggle-theme-mode')?.addEventListener('click', () => {
     const currentMode = state.eventConfig.theme?.mode || 'light';
@@ -635,8 +648,15 @@ document.addEventListener('DOMContentLoaded', () => {
         seatShape: document.getElementById('cfg-seat-shape').value,
         stageStyle: document.getElementById('cfg-stage-style').value
       },
+      paymentGateway: {
+        provider: document.getElementById('cfg-pg-provider')?.value || 'sandbox',
+        publicKey: document.getElementById('cfg-pg-public-key')?.value.trim() || '',
+        yapePhone: document.getElementById('cfg-pg-yape-phone')?.value.trim() || '999 888 777',
+        yapeHolder: document.getElementById('cfg-pg-yape-holder')?.value.trim() || ''
+      },
       zones: cleanZones,
       updatedAt: new Date().toISOString()
+      
     };
 
     try {
