@@ -81,6 +81,10 @@
             <i id="theme-mode-icon" data-lucide="moon" class="w-4 h-4"></i>
             <span id="theme-mode-label" class="hidden sm:inline">Oscuro</span>
           </button>
+          <button id="btn-open-my-tickets" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border border-slate-300/80 bg-slate-500/5 hover:bg-slate-500/15 transition">
+            <i data-lucide="ticket" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Mis Entradas</span>
+          </button>
           <div id="auth-buttons-container" class="flex items-center gap-2"></div>
         </div>
       </div>
@@ -570,6 +574,24 @@
         </div>
       </section>
 
+      <!-- Guía Visual de Compra para el Público -->
+      <section id="public-purchase-steps" class="corp-surface border border-slate-300/60 rounded-xl px-4 py-3 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full brand-btn-primary font-extrabold flex items-center justify-center text-[11px]">1</span>
+          <span class="font-bold">Elige tus localidades <span class="opacity-65 font-normal">(Máx. 6 por compra)</span></span>
+        </div>
+        <span class="opacity-40 hidden sm:inline">→</span>
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center text-[11px]">2</span>
+          <span class="font-bold">Retención de 10 min y Pago Seguro</span>
+        </div>
+        <span class="opacity-40 hidden sm:inline">→</span>
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center text-[11px]">3</span>
+          <span class="font-bold">Descarga inmediata de E-Tickets QR</span>
+        </div>
+      </section>
+
       <!-- Plano del Recinto (Soporta Vista Directa + Macro Drill-Down + Admisión General) -->
       <section id="seating-map-card" class="corp-surface border border-slate-300/60 rounded-2xl p-4 sm:p-6 shadow-xs space-y-5">
         <div class="text-center">
@@ -759,6 +781,10 @@
           </div>
 
           <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-300/50">
+            <label class="flex items-start gap-2 text-[11px] opacity-85 cursor-pointer select-none pt-1">
+              <input type="checkbox" id="chk-accept-terms" required class="mt-0.5 accent-emerald-600" />
+              <span>Declaro que los datos ingresados son correctos, acepto las políticas del evento y entiendo que las entradas emitidas con código QR son personales y válidas para un único ingreso.</span>
+            </label>
             <button type="submit" id="btn-submit-payment" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm py-3 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
               <i data-lucide="lock" class="w-4 h-4"></i>
               <span>Pagar Ahora (<span id="btn-pay-now-amount">S/ 0.00</span>)</span>
@@ -787,6 +813,26 @@
               Volver al Mapa
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Consultar Mis Entradas por DNI -->
+    <div id="my-tickets-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="corp-surface border border-slate-300/70 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-300/40 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="ticket" class="w-5 h-5"></i>
+            <h3 class="text-base font-extrabold">Consultar y Descargar Mis Entradas</h3>
+          </div>
+          <button type="button" id="btn-close-my-tickets" class="p-1 rounded-lg hover:bg-slate-500/10">✕</button>
+        </div>
+        <form id="my-tickets-lookup-form" class="flex gap-2">
+          <input type="text" id="lookup-buyer-dni" required placeholder="Ingresa tu DNI / Documento" class="flex-1 bg-white text-slate-900 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-bold" />
+          <button type="submit" class="brand-btn-primary px-4 py-2 rounded-xl text-xs font-extrabold">Buscar</button>
+        </form>
+        <div id="my-tickets-results" class="space-y-2 max-h-64 overflow-y-auto">
+          <p class="text-xs opacity-65">Ingresa el documento registrado al momento de tu compra para volver a descargar tus entradas PDF.</p>
         </div>
       </div>
     </div>

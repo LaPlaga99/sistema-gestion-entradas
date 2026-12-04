@@ -137,6 +137,8 @@ export function syncRoleVisibility() {
   const kpiSection = document.getElementById('kpi-section');
   const staffLegends = document.querySelectorAll('.staff-only-legend, .staff-only-option');
   const adminControls = document.querySelectorAll('.admin-only-control');
+  const publicSteps = document.getElementById('public-purchase-steps');
+  if (publicSteps) publicSteps.classList.toggle('hidden', effectiveStaff);
 
   if (effectiveStaff) {
     operatorSection?.classList.remove('hidden');

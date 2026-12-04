@@ -2,10 +2,8 @@ import { doc, runTransaction } from 'firebase/firestore';
 import { db, appId, state } from './firebase.js';
 
 export const HOLD_DURATION_MS = 10 * 60 * 1000; // 10 minutos de retención temporal
+export const MAX_TICKETS_PER_ORDER = 6;        // Límite máximo de entradas por comprador
 
-/**
- * Genera o recupera un ID único de sesión para el comprador actual
- */
 export function getBuyerSessionId() {
   let sid = sessionStorage.getItem('venue_buyer_session_id');
   if (!sid) {
@@ -15,18 +13,12 @@ export function getBuyerSessionId() {
   return sid;
 }
 
-/**
- * Verifica si un asiento tiene una retención temporal vigente (no expirada)
- */
 export function isSeatHoldActive(seatObj, now = Date.now()) {
   if (!seatObj || seatObj.status !== 'held') return false;
   const exp = Number(seatObj.holdExpiresAt || 0);
   return exp > now;
 }
 
-/**
- * Calcula cuántos cupos retenidos temporalmente siguen vigentes en una zona de Admisión General
- */
 export function getActiveGAHeldCount(zoneId, now = Date.now()) {
   const holdsMap = state.gaHolds?.[zoneId] || {};
   let total = 0;
@@ -38,9 +30,6 @@ export function getActiveGAHeldCount(zoneId, now = Date.now()) {
   return total;
 }
 
-/**
- * Calcula la disponibilidad real de una zona (Numerada o Admisión General)
- */
 export function getZoneAvailabilityStats(zone, now = Date.now()) {
   const sessionId = getBuyerSessionId();
 
@@ -61,7 +50,6 @@ export function getZoneAvailabilityStats(zone, now = Date.now()) {
     return { capacity, sold, heldOthers, myHeld, available };
   }
 
-  // Zona Numerada
   let capacity = 0;
   let sold = 0;
   let heldOthers = 0;
@@ -84,17 +72,58 @@ export function getZoneAvailabilityStats(zone, now = Date.now()) {
 }
 
 /**
- * Retiene o libera una butaca numerada mediante Transacción Atómica en Firestore
+ * Verifica que el comprador no deje una butaca solitaria aislada en la misma fila
+ */
+export function validateNoSingleSeatGap(zone, candidateSeatNum, sessionId, seatsMap, now = Date.now()) {
+  const cols = Math.max(1, Number(zone.cols || 12));
+  const start = Number(zone.start);
+  const end = Number(zone.end);
+  const offset = candidateSeatNum - start;
+  const rowIndex = Math.floor(offset / cols);
+  const rowStart = start + rowIndex * cols;
+  const rowEnd = Math.min(end, rowStart + cols - 1);
+
+  const isOccupiedAfterSelect = (sNum) => {
+    if (sNum === candidateSeatNum) return true;
+    const s = seatsMap[sNum];
+    if (!s) return false;
+    if (s.status === 'reservado' || s.status === 'asignado') return true;
+    if (isSeatHoldActive(s, now)) return true;
+    return false;
+  };
+
+  // Revisar hueco de 1 asiento a la izquierda (ej. [Ocupado] [Libre] [Candidato])
+  if (candidateSeatNum - 2 >= rowStart) {
+    if (!isOccupiedAfterSelect(candidateSeatNum - 1) && isOccupiedAfterSelect(candidateSeatNum - 2)) {
+      return `No puedes dejar la butaca #${candidateSeatNum - 1} aislada entre dos ocupadas.`;
+    }
+  }
+
+  // Revisar hueco de 1 asiento a la derecha (ej. [Candidato] [Libre] [Ocupado])
+  if (candidateSeatNum + 2 <= rowEnd) {
+    if (!isOccupiedAfterSelect(candidateSeatNum + 1) && isOccupiedAfterSelect(candidateSeatNum + 2)) {
+      return `No puedes dejar la butaca #${candidateSeatNum + 1} aislada entre dos ocupadas.`;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Retiene o libera una butaca numerada mediante Transacción Atómica con validaciones de negocio
  */
 export async function toggleSeatTemporaryHold(seatNum, zone) {
   const seatsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tickets', 'seating_map');
   const sessionId = getBuyerSessionId();
   const now = Date.now();
   const expiresAt = now + HOLD_DURATION_MS;
+  const maxAllowed = Number(state.eventConfig.maxTicketsPerOrder || MAX_TICKETS_PER_ORDER);
 
   return await runTransaction(db, async (tx) => {
     const snap = await tx.get(seatsDocRef);
-    const currentSeats = snap.exists() ? (snap.data().seats || {}) : {};
+    const data = snap.exists() ? snap.data() : {};
+    const currentSeats = data.seats || {};
+    const currentGaHolds = data.gaHolds || {};
     const existing = currentSeats[seatNum];
 
     // Si ya es mía y está retenida, la libero
@@ -112,13 +141,35 @@ export async function toggleSeatTemporaryHold(seatNum, zone) {
       return { action: 'released', seatNum };
     }
 
-    // Validar que no esté ocupada ni retenida por otro comprador
+    // Validar disponibilidad
     if (existing) {
       if (existing.status === 'reservado' || existing.status === 'asignado') {
-        throw new Error(`La butaca #${seatNum} ya no está disponible.`);
+        throw new Error(`La butaca #${seatNum} ya fue vendida.`);
       }
       if (isSeatHoldActive(existing, now) && existing.heldBy !== sessionId) {
-        throw new Error(`La butaca #${seatNum} está siendo reservada por otro usuario en este momento.`);
+        throw new Error(`La butaca #${seatNum} está retenida por otro comprador en este momento.`);
+      }
+    }
+
+    // Validar tope máximo de localidades por compra
+    let myTotalCount = 0;
+    for (const sObj of Object.values(currentSeats)) {
+      if (isSeatHoldActive(sObj, now) && sObj.heldBy === sessionId) myTotalCount++;
+    }
+    for (const zMap of Object.values(currentGaHolds)) {
+      const h = zMap?.[sessionId];
+      if (h && Number(h.expiresAt || 0) > now) myTotalCount += Number(h.qty || 0);
+    }
+
+    if (myTotalCount >= maxAllowed) {
+      throw new Error(`Límite máximo alcanzado: solo puedes seleccionar hasta ${maxAllowed} localidades por compra.`);
+    }
+
+    // Validar regla anti-hueco en filas de más de 4 columnas
+    if (Number(zone.cols || 1) >= 5) {
+      const gapError = validateNoSingleSeatGap(zone, seatNum, sessionId, currentSeats, now);
+      if (gapError) {
+        throw new Error(gapError);
       }
     }
 
@@ -139,20 +190,38 @@ export async function toggleSeatTemporaryHold(seatNum, zone) {
 }
 
 /**
- * Actualiza la cantidad retenida en una zona de Admisión General (Stock) de forma atómica
+ * Actualiza la cantidad retenida en Admisión General respetando stock y límite por comprador
  */
 export async function setGeneralAdmissionHold(zone, desiredQty) {
   const seatsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tickets', 'seating_map');
   const sessionId = getBuyerSessionId();
   const now = Date.now();
   const expiresAt = now + HOLD_DURATION_MS;
-  const cleanQty = Math.max(0, Math.min(20, Math.floor(Number(desiredQty || 0))));
+  const maxAllowed = Number(state.eventConfig.maxTicketsPerOrder || MAX_TICKETS_PER_ORDER);
+  const cleanQty = Math.max(0, Math.floor(Number(desiredQty || 0)));
 
   return await runTransaction(db, async (tx) => {
     const snap = await tx.get(seatsDocRef);
     const data = snap.exists() ? snap.data() : {};
+    const currentSeats = data.seats || {};
     const gaSold = Number(data.gaSold?.[zone.id] || 0);
-    const zoneHolds = data.gaHolds?.[zone.id] || {};
+    const currentGaHolds = data.gaHolds || {};
+    const zoneHolds = currentGaHolds[zone.id] || {};
+
+    // Contar otras localidades retenidas por este comprador
+    let otherMyItems = 0;
+    for (const sObj of Object.values(currentSeats)) {
+      if (isSeatHoldActive(sObj, now) && sObj.heldBy === sessionId) otherMyItems++;
+    }
+    for (const [zId, zMap] of Object.entries(currentGaHolds)) {
+      if (zId === zone.id) continue;
+      const h = zMap?.[sessionId];
+      if (h && Number(h.expiresAt || 0) > now) otherMyItems += Number(h.qty || 0);
+    }
+
+    if (otherMyItems + cleanQty > maxAllowed) {
+      throw new Error(`Límite máximo: puedes llevar hasta ${maxAllowed} localidades en total por compra.`);
+    }
 
     let heldByOthers = 0;
     for (const [sid, h] of Object.entries(zoneHolds)) {
@@ -183,9 +252,6 @@ export async function setGeneralAdmissionHold(zone, desiredQty) {
   });
 }
 
-/**
- * Libera todas las retenciones temporales del comprador actual
- */
 export async function releaseAllMyHolds() {
   const seatsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'tickets', 'seating_map');
   const sessionId = getBuyerSessionId();
@@ -223,9 +289,6 @@ export async function releaseAllMyHolds() {
   });
 }
 
-/**
- * Construye el resumen activo del carrito retenido por este navegador
- */
 export function getMyActiveCartSummary(now = Date.now()) {
   const sessionId = getBuyerSessionId();
   const heldSeats = [];
